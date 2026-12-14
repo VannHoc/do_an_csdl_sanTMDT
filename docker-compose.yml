@@ -1,0 +1,55 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /var/www/html
+    volumes:
+      - ./:/var/www/html
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8000
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: ${DB_DATABASE:?Run scripts/setup.ps1 first}
+      DB_USERNAME: ${DB_USERNAME:?Run scripts/setup.ps1 first}
+      DB_PASSWORD: ${DB_PASSWORD:?Run scripts/setup.ps1 first}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/up', false, stream_context_create(['http' => ['timeout' => 15]])) === false ? 1 : 0);"]
+      interval: 10s
+      timeout: 20s
+      retries: 30
+      start_period: 60s
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.4.13
+    env_file:
+      - ./.mysql-root.env
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:?Run scripts/setup.ps1 first}
+      MYSQL_USER: ${DB_USERNAME:?Run scripts/setup.ps1 first}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Run scripts/setup.ps1 first}
+    ports:
+      - "${DB_FORWARD_PORT:-3306}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      # Kiểm tra hạ tầng: tài khoản app đăng nhập được và chạy truy vấn; không áp dụng BR nghiệp vụ.
+      # Dùng TCP để tránh nhận nhầm server tạm chỉ mở Unix socket khi MySQL khởi tạo.
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$${MYSQL_PASSWORD}\" mysql --protocol=TCP --host=127.0.0.1 --user=\"$${MYSQL_USER}\" --database=\"$${MYSQL_DATABASE}\" --execute='SELECT 1' --skip-column-names --batch >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
