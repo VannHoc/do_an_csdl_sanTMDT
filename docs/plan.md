@@ -127,6 +127,6 @@ Mỗi lần nghiệm thu trình bày các nội dung sau:
 
 ## 6. Mốc hiện tại
 
-GĐ0 và bản gốc GĐ1 được duyệt ngày **2026-12-13** (16 use case, BR01–BR11 và Q01–Q12). Ngày **2026-12-15**, nhóm duyệt [bổ sung GĐ1](requirements.md) về BR12, Q13 và cây danh mục tối đa 4 cấp. Trưởng nhóm cũng đã [duyệt thiết kế GĐ2](erd/design.md).
+GĐ0 và bản gốc GĐ1 được duyệt ngày **2026-12-13** (16 use case, BR01–BR11 và Q01–Q12). Ngày **2026-12-15**, nhóm duyệt [bổ sung GĐ1](requirements.md) (BR12, Q13, cây danh mục tối đa 4 cấp), duyệt [thiết kế GĐ2](erd/design.md) sau rà soát và nghiệm thu **GĐ3 (chốt mốc M2)**: migration đủ 15 bảng, seeder tiếng Việt chạy lại được (`15.000` `orders`, `35.000` `sub_orders`, `105.000` `order_items`, `104.750` `sub_order_status_logs`) và [từ điển dữ liệu](data-dictionary.md).
 
-Nhóm xem xét [các phát hiện sau duyệt](verification/gd2-2026-12-15.md) và xác nhận bản dùng cho migration trước khi chuyển sang GĐ3.
+Dự án **dừng sau GĐ3**, sẵn sàng bước sang GĐ4 (view, procedure, function, trigger và `database/queries.sql`).
