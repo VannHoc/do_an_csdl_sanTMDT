@@ -6,17 +6,17 @@ Nhóm thực hiện đồ án CSDL DT05 theo [kế hoạch GĐ0–GĐ8](docs/pla
 
 | STT | Thành viên | Vai trò | Phần việc phụ trách |
 |---|---|---|---|
-| 1 | Phạm Văn Học | Trưởng nhóm / Phân tích nghiệp vụ | Điều phối tiến độ, tổng hợp use case và BR, chốt phạm vi, nghiệm thu từng giai đoạn. |
-| 2 | Lê Nguyễn Đức Khánh | Thiết kế CSDL | Xây dựng ERD, chuẩn hóa, từ điển dữ liệu; giải thích và rà soát các quyết định thiết kế cùng nhóm. |
-| 3 | Đinh Văn Dương | Lập trình CSDL / DBA | Triển khai migration, dữ liệu mẫu, đối tượng SQL, truy vấn; phân quyền, sao lưu và tối ưu CSDL. |
-| 4 | Lưu Tuấn Tú | Phát triển ứng dụng Backend / ORM | Xây dựng nghiệp vụ Laravel/Eloquent, tích hợp procedure, kiểm tra quyền và tài liệu API OpenAPI/Swagger. |
-| 5 | Đỗ Hồng Phúc | Phát triển ứng dụng Giao diện / Test | Xây dựng giao diện Blade, kiểm thử chức năng và đồng thời, tổng hợp kết quả và chuẩn bị demo. |
+| 1 | Phạm Văn Học | Trưởng nhóm / Kiến trúc CSDL & Lõi | Điều phối tiến độ; tổng hợp đặc tả (GĐ1), thiết kế ERD và chuẩn hóa (GĐ2), triển khai toàn bộ migration/DDL (GĐ3), các Stored Procedure và Trigger cốt lõi (GĐ4), khung Laravel/Docker và kịch bản kiểm thử đồng thời k6 (GĐ7); review và điều phối merge PR. |
+| 2 | Lê Nguyễn Đức Khánh | Dữ liệu & Tài liệu CSDL | Xây dựng từ điển dữ liệu (`docs/data-dictionary.md`) dựa trên ERD/migration đã chốt, viết seeder dữ liệu mẫu tiếng Việt (10k–100k dòng) đúng mọi ràng buộc, đóng góp 4–5 truy vấn trong `queries.sql`, tổng hợp báo cáo PDF và slide bảo vệ. |
+| 3 | Đinh Văn Dương | Truy vấn, View & Vận hành DBA | Triển khai 3 View, 2 Function và nhóm truy vấn phân tích trong `queries.sql` (CTE đệ quy, window function...); viết script phân quyền (3 vai trò GRANT/REVOKE) và script sao lưu/phục hồi (GĐ5). |
+| 4 | Lưu Tuấn Tú | Ứng dụng CRUD & Tài liệu API | Dựa trên luồng mẫu do trưởng nhóm dựng để phát triển các nghiệp vụ CRUD (danh mục, mã giảm giá, duyệt gian hàng, khóa tài khoản, đánh giá), đóng góp 3–4 truy vấn trong `queries.sql` và hoàn thiện tài liệu API OpenAPI/Swagger. |
+| 5 | Đỗ Hồng Phúc | Giao diện, Kiểm thử & Hiệu năng | Xây dựng giao diện Blade tối thiểu, viết bộ ≥ 15 ca kiểm thử tự động (gồm các ca vi phạm ràng buộc), chạy đo `EXPLAIN ANALYZE` trước/sau khi đánh chỉ mục và chuẩn bị video demo. |
 
-Mỗi thành viên chịu trách nhiệm đọc, sửa, giải thích và bảo vệ phần mình phụ trách. Nhóm tự xây dựng ERD, chuẩn hóa và phần giải thích quyết định thiết kế. Thay đổi lược đồ đã duyệt cần được nhóm thống nhất trước khi triển khai.
+Mỗi thành viên chịu trách nhiệm đọc hiểu toàn bộ lược đồ, tự commit phần SQL/code của mình và giải thích được khi vấn đáp. Nhóm tự xây dựng ERD, chuẩn hóa và phần giải thích quyết định thiết kế. Thay đổi lược đồ đã duyệt cần được nhóm thống nhất trước khi triển khai.
 
 ## 2. Quy ước làm việc với Git
 
-- Mỗi thành viên làm trên nhánh riêng theo công việc, chẳng hạn `feature/gio-hang`, `docs/dac-ta` hoặc `fix/kiem-tra-ton-kho`.
+- Mỗi thành viên làm trên nhánh riêng mang tên mình (hoặc nhánh theo đầu việc khi cần), luôn kéo `main` mới nhất trước khi làm phần tiếp theo.
 - Commit bằng tài khoản cá nhân, ghi đúng người thực hiện và dùng thông điệp mô tả rõ thay đổi; không dùng chung danh tính hoặc commit, push thay thành viên khác.
 - Gửi Pull Request (PR) nhỏ, nêu mục đích, các file thay đổi và cách kiểm tra. PR cần ít nhất 1 thành viên khác review và chấp thuận trước khi merge; trưởng nhóm điều phối việc tích hợp vào `main`.
 - Xử lý góp ý và lỗi kiểm tra trước khi merge. Không sửa lịch sử Git đã chia sẻ với nhóm.
