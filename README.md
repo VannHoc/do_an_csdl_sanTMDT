@@ -1,6 +1,6 @@
 # Đồ án CSDL DT05 — sàn thương mại điện tử nhiều người bán
 
-Scaffold Laravel cho đồ án. **GĐ0 và bản gốc [đặc tả GĐ1](docs/requirements.md) đã được duyệt ngày 2026-12-13**; ngày **2026-12-15**, nhóm duyệt bổ sung GĐ1 (16 use case, BR01–BR12, Q01–Q13, cây danh mục tối đa 4 cấp), duyệt **[GĐ2 — Thiết kế ERD và chuẩn hóa](docs/erd/design.md)** và hoàn thành, nghiệm thu **GĐ3 (chốt mốc M2)**: migration 15 bảng, seeder tiếng Việt (`15.000` đơn tổng, `35.000` đơn con, `105.000` dòng hàng, `104.750` nhật ký trạng thái) và [từ điển dữ liệu](docs/data-dictionary.md). Theo [kế hoạch thực hiện](docs/plan.md), dự án dừng sau GĐ3 và chưa bắt đầu GĐ4 (view, procedure, function, trigger, `queries.sql`).
+Scaffold Laravel cho đồ án. **GĐ0 và bản gốc [đặc tả GĐ1](docs/requirements.md) đã được duyệt ngày 2026-12-13**; ngày **2026-12-15**, nhóm duyệt bổ sung GĐ1 (16 use case, BR01–BR12, Q01–Q13, cây danh mục tối đa 4 cấp), duyệt **[GĐ2 — Thiết kế ERD và chuẩn hóa](docs/erd/design.md)**, hoàn thành và nghiệm thu **GĐ3 (chốt mốc M2)**: migration 15 bảng, seeder tiếng Việt (`15.000` đơn tổng, `35.000` đơn con, `105.000` dòng hàng, `104.750` nhật ký trạng thái) và [từ điển dữ liệu](docs/data-dictionary.md), đồng thời **hoàn thành GĐ4**: 3 view (`v_public_users_safe`, `v_sellable_products`, `v_shop_revenue_summary`), 2 function (`fn_calc_coupon_discount`, `fn_order_aggregate_status`), 3 trigger (`trg_cart_items_bi_br11`, `trg_reviews_bi_br09`, `trg_sub_orders_au_audit`), 3 procedure (`sp_place_order_from_cart`, `sp_cancel_sub_order`, `sp_reconcile_shop_revenue`), migration [`2026_12_15_000006_create_programmability_objects.php`](database/migrations/2026_12_15_000006_create_programmability_objects.php) và 22 truy vấn trong [`database/queries.sql`](database/queries.sql). Theo [kế hoạch thực hiện](docs/plan.md), dự án **dừng sau GĐ4 để rà soát, commit PR và chờ duyệt**, chưa bắt đầu GĐ5 (phân quyền và sao lưu).
 
 ## Công nghệ và phiên bản
 
@@ -43,7 +43,7 @@ Kết quả mong đợi: `app` và `db` đều `healthy`, ba migration mặc đ�
 
 ## Cấu trúc hiện tại
 
-Tài liệu đặc tả, thiết kế ERD và từ điển dữ liệu đã hoàn thiện đến GĐ3 trong `docs/` (`requirements.md`, `plan.md`, `erd/`, `data-dictionary.md`). Thư mục `database/migrations/` đã triển khai đủ 15 bảng nghiệp vụ (cùng bảng hạ tầng Laravel) và `database/seeders/` có bộ seeder tiếng Việt chạy lại được; giao diện/nghiệp vụ `app/` và `tests/` vẫn ở khung mặc định và các thư mục CSDL chuyên biệt (`programmability/`, `security/`, `performance/`, `backup/`) sẽ được bổ sung từ GĐ4 trở đi.
+Tài liệu đặc tả, thiết kế ERD và từ điển dữ liệu đã hoàn thiện đến GĐ4 trong `docs/` (`requirements.md`, `plan.md`, `erd/`, `data-dictionary.md`, `ai-usage.md`). Thư mục `database/migrations/` đã triển khai đủ 15 bảng nghiệp vụ (cùng bảng hạ tầng Laravel) và migration đối tượng lập trình CSDL GĐ4; `database/seeders/` có bộ seeder tiếng Việt chạy lại được; `database/programmability/` (`views.sql`, `functions.sql`, `triggers.sql`, `procedures.sql`) và `database/queries.sql` đã hoàn thành GĐ4. Giao diện/nghiệp vụ `app/` và `tests/` vẫn ở khung mặc định, còn các thư mục `security/`, `performance/`, `backup/` sẽ được triển khai từ GĐ5 trở đi.
 
 ## Nguồn scaffold và image
 
