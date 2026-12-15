@@ -129,4 +129,11 @@ Mỗi lần nghiệm thu trình bày các nội dung sau:
 
 GĐ0 và bản gốc GĐ1 được duyệt ngày **2026-12-13** (16 use case, BR01–BR11 và Q01–Q12). Ngày **2026-12-15**, nhóm duyệt [bổ sung GĐ1](requirements.md) (BR12, Q13, cây danh mục tối đa 4 cấp), duyệt [thiết kế GĐ2](erd/design.md) sau rà soát và nghiệm thu **GĐ3 (chốt mốc M2)**: migration đủ 15 bảng, seeder tiếng Việt chạy lại được (`15.000` `orders`, `35.000` `sub_orders`, `105.000` `order_items`, `104.750` `sub_order_status_logs`) và [từ điển dữ liệu](data-dictionary.md).
 
-Dự án **dừng sau GĐ3**, sẵn sàng bước sang GĐ4 (view, procedure, function, trigger và `database/queries.sql`).
+Ngày **2026-12-15**, hoàn thành **GĐ4 — Lập trình CSDL**:
+- 3 view trong `database/programmability/views.sql` (`v_public_users_safe` che cột/hàng nhạy cảm, `v_sellable_products`, `v_shop_revenue_summary`).
+- 2 function trong `database/programmability/functions.sql` (`fn_calc_coupon_discount`, `fn_order_aggregate_status`).
+- 3 trigger trong `database/programmability/triggers.sql` (`trg_cart_items_bi_br11`, `trg_reviews_bi_br09`, `trg_sub_orders_au_audit`).
+- 3 stored procedure có giao dịch và xử lý lỗi trong `database/programmability/procedures.sql` (`sp_place_order_from_cart`, `sp_cancel_sub_order`, `sp_reconcile_shop_revenue`).
+- Migration `database/migrations/2026_12_15_000006_create_programmability_objects.php` (cài đặt bằng `DB::unprepared()`, không dùng `DELIMITER`) và 22 truy vấn có chú thích nghiệp vụ/kỹ thuật/BR trong `database/queries.sql`.
+
+Dự án **dừng sau GĐ4** để trưởng nhóm rà soát, commit PR và nghiệm thu trước khi chuyển sang GĐ5 (phân quyền và sao lưu).
