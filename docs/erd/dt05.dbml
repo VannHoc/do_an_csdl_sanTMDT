@@ -225,7 +225,7 @@ Table sub_order_status_logs {
 
 // --- KHOA NGOAI VA HANH VI ON DELETE / ON UPDATE ---
 
-Ref: shops.owner_id - users.id [delete: restrict, update: restrict]
+Ref: users.id - shops.owner_id [delete: restrict, update: restrict]
 Ref: categories.parent_id > categories.id [delete: restrict, update: restrict]
 Ref: products.shop_id > shops.id [delete: restrict, update: restrict]
 Ref: products.category_id > categories.id [delete: restrict, update: restrict]
@@ -243,12 +243,12 @@ Ref: cart_items.variant_id > product_variants.id [delete: cascade, update: restr
 // Don hang, thanh toan, danh gia (giu lich su -> restrict het)
 Ref: orders.buyer_id > users.id [delete: restrict, update: restrict]
 Ref: orders.coupon_id > coupons.id [delete: restrict, update: restrict]
-Ref: payments.order_id - orders.id [delete: restrict, update: restrict]
+Ref: orders.id - payments.order_id [delete: restrict, update: restrict]
 Ref: sub_orders.order_id > orders.id [delete: restrict, update: restrict]
 Ref: sub_orders.shop_id > shops.id [delete: restrict, update: restrict]
 Ref: order_items.(sub_order_id, shop_id) > sub_orders.(id, shop_id) [delete: restrict, update: restrict]
 Ref: order_items.(variant_id, shop_id) > product_variants.(id, shop_id) [delete: restrict, update: restrict]
-Ref: reviews.order_item_id - order_items.id [delete: restrict, update: restrict]
+Ref: order_items.id - reviews.order_item_id [delete: restrict, update: restrict]
 
 // Audit log
 Ref: sub_order_status_logs.sub_order_id > sub_orders.id [delete: restrict, update: restrict]

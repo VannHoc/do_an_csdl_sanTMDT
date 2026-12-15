@@ -50,7 +50,7 @@ Các thư mục và tài liệu được bổ sung theo giai đoạn phụ trác
 
 ### GĐ1 — Đặc tả yêu cầu
 
-- Hoàn thiện `docs/requirements.md` với các tác nhân người mua, người bán, quản trị sàn; 16 use case và BR01–BR11.
+- Hoàn thiện `docs/requirements.md` với ba tác nhân (người mua, người bán, quản trị sàn), 16 use case và BR01–BR12.
 - Mỗi use case trình bày tác nhân, luồng chính và luồng lỗi; thống nhất các quyết định phạm vi và điều kiện nghiệm thu.
 - Trưởng nhóm chốt use case và BR trước khi nhóm chuyển sang thiết kế dữ liệu.
 
@@ -127,4 +127,6 @@ Mỗi lần nghiệm thu trình bày các nội dung sau:
 
 ## 6. Mốc hiện tại
 
-GĐ0 và đặc tả GĐ1 đã được duyệt ngày **2026-12-13**, gồm 16 use case, BR01–BR11 và Q01–Q12. Công việc hiện tại là chuẩn hóa tài liệu; **chưa bắt đầu GĐ2**. Thiết kế ERD và chuẩn hóa sẽ do nhóm thực hiện ở giai đoạn tiếp theo theo kế hoạch đã thống nhất.
+GĐ0 và bản gốc GĐ1 được duyệt ngày **2026-12-13** (16 use case, BR01–BR11 và Q01–Q12). Ngày **2026-12-15**, nhóm duyệt [bổ sung GĐ1](requirements.md) về BR12, Q13 và cây danh mục tối đa 4 cấp. Trưởng nhóm cũng đã [duyệt thiết kế GĐ2](erd/design.md).
+
+Nhóm xem xét [các phát hiện sau duyệt](verification/gd2-2026-12-15.md) và xác nhận bản dùng cho migration trước khi chuyển sang GĐ3.

@@ -5,7 +5,7 @@
 - Người duyệt của nhóm đã chốt 16 use case, BR01–BR12 và Q01–Q13.
 - Căn cứ: [kế hoạch thực hiện](plan.md) và quyết định Q01–Q13 do người duyệt cung cấp; không sử dụng nguồn bên ngoài.
 - BR01–BR12 giữ nguyên nội dung; Q01–Q13 cụ thể hóa phạm vi và cách xử lý đã được duyệt. Luồng use case và điều kiện nghiệm thu bên dưới đã cập nhật theo các quyết định này.
-- Đây là đặc tả hành vi, chưa phải chức năng đã triển khai hoặc kết quả kiểm thử. **Dừng sau cập nhật GĐ1; chưa làm GĐ2.**
+- Đây là đặc tả hành vi, chưa phải chức năng đã triển khai hoặc kết quả kiểm thử. Xem [kế hoạch thực hiện](plan.md) để theo dõi tiến độ.
 
 ## 1. Mục tiêu và phạm vi
 
@@ -387,4 +387,4 @@ Không hủy từ `dang_giao`/`da_nhan`, mở lại `da_huy`, giao thất bại/
 - **Cập nhật duyệt ngày 2026-12-15:** Đã chốt duyệt BR12, Q13, các chỉnh sửa UC02/UC09, AT17 và cập nhật cây danh mục tối đa 4 cấp (Q03, UC14, AT15).
 - Mã, seeder, transaction, khóa dòng, test nêu ở đây là yêu cầu cho giai đoạn triển khai; chưa thực hiện trong lần sửa tài liệu này.
 - Công nghệ/yêu cầu khác theo [kế hoạch thực hiện](plan.md) và [README](../README.md); không thêm thư viện/sửa lược đồ.
-- **Chưa bắt đầu GĐ2.** Nhóm tự xây dựng ERD, chuẩn hóa và tổ chức rà soát trước khi trình duyệt.
+- Nhóm đã tự xây dựng ERD và thực hiện chuẩn hóa. [Hồ sơ thiết kế GĐ2](erd/design.md) ghi nhận trưởng nhóm duyệt ngày 2026-12-15.

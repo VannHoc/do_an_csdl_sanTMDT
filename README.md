@@ -1,6 +1,6 @@
 # Đồ án CSDL DT05 — sàn thương mại điện tử nhiều người bán
 
-Scaffold Laravel cho đồ án. **GĐ0 và [đặc tả GĐ1](docs/requirements.md) đã được người duyệt của nhóm chấp thuận ngày 2026-12-13**, gồm 16 use case, BR01–BR11 và các quyết định Q01–Q12. Theo [kế hoạch thực hiện](docs/plan.md), dự án dừng sau GĐ1 và chưa bắt đầu GĐ2; nhóm sẽ tự xây dựng ERD, chuẩn hóa và tổ chức rà soát.
+Scaffold Laravel cho đồ án. **GĐ0 và bản gốc [đặc tả GĐ1](docs/requirements.md) đã được duyệt ngày 2026-12-13**; ngày **2026-12-15**, nhóm duyệt bổ sung GĐ1 (16 use case, BR01–BR12, Q01–Q13, cây danh mục tối đa 4 cấp) và hoàn thành, duyệt **[GĐ2 — Thiết kế ERD và chuẩn hóa](docs/erd/design.md)**. Theo [kế hoạch thực hiện](docs/plan.md), dự án đã xong GĐ2 (kèm [biên bản rà soát GĐ2](docs/verification/gd2-2026-12-15.md)) và chuẩn bị triển khai GĐ3 (migration, seeder, từ điển dữ liệu).
 
 ## Công nghệ và phiên bản
 
@@ -43,7 +43,7 @@ Kết quả mong đợi: `app` và `db` đều `healthy`, ba migration mặc đ�
 
 ## Cấu trúc hiện tại
 
-Laravel cung cấp `app/`, `tests/`, `database/migrations/`, `database/seeders/` và giao diện Blade mặc định. Các thư mục CSDL chuyên biệt sẽ được bổ sung ở giai đoạn tương ứng; chưa có ERD hoặc lược đồ nghiệp vụ.
+Laravel hiện giữ scaffold mặc định (`app/`, `tests/`, `database/migrations/`, `database/seeders/`, giao diện Blade mặc định). Tài liệu đặc tả và thiết kế CSDL đã hoàn thiện đến GĐ2 trong `docs/requirements.md` và `docs/erd/` (`dt05.dbml`, `dt05.png`, `design.md`). Các migration nghiệp vụ, seeder và thư mục CSDL chuyên biệt sẽ được bổ sung từ GĐ3 trở đi.
 
 ## Nguồn scaffold và image
 
