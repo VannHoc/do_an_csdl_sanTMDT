@@ -1,0 +1,255 @@
+// DT05 - San thuong mai dien tu nhieu nguoi ban (15 bang)
+// Da bo sung: EAV + JSON (Q13/BR12), khoa ngoai kep order_items, bang audit log, ON DELETE/UPDATE, note CHECK & Trigger
+
+Enum user_role {
+  user
+  admin
+}
+
+Enum shop_status {
+  cho_duyet
+  da_duyet
+  tu_choi
+}
+
+Enum discount_type {
+  tien_co_dinh
+  phan_tram
+}
+
+Enum sub_order_status {
+  cho_thanh_toan
+  cho_xu_ly
+  dang_giao
+  da_nhan
+  da_huy
+}
+
+Enum payment_result {
+  thanh_cong
+  that_bai
+}
+
+Table users {
+  id bigint [pk, increment]
+  name varchar(255) [not null]
+  email varchar(255) [not null, unique, note: 'BR01: trim + chu thuong truoc khi luu']
+  password_hash varchar(255) [not null]
+  role user_role [not null, default: 'user']
+  locked_at datetime [note: 'NULL = khong bi khoa']
+  lock_reason varchar(500) [note: 'Bat buoc khac rong khi locked_at IS NOT NULL']
+  created_at datetime [not null]
+
+  Note: 'CHECK: (locked_at IS NULL AND lock_reason IS NULL) OR (locked_at IS NOT NULL AND CHAR_LENGTH(TRIM(lock_reason)) > 0)'
+}
+
+Table shops {
+  id bigint [pk, increment]
+  owner_id bigint [not null, unique, note: 'Q01: Toi da 1 gian hang/nguoi']
+  name varchar(255) [not null]
+  description text [not null]
+  address varchar(500) [not null]
+  phone varchar(11) [not null, note: '10-11 chu so']
+  status shop_status [not null, default: 'cho_duyet']
+  is_suspended boolean [not null, default: false, note: 'Admin tam khoa']
+  created_at datetime [not null]
+}
+
+Table categories {
+  id bigint [pk, increment]
+  parent_id bigint [note: 'NULL = danh muc goc; cay toi da 4 cap, chan vong lap (dung CTE de quy)']
+  name varchar(255) [not null]
+
+  indexes {
+    (parent_id, name) [unique]
+  }
+  Note: 'SQL DDL them cot sinh parent_id_key = IFNULL(parent_id, 0) + UNIQUE(parent_id_key, name) de MySQL chan trung ten danh muc goc'
+}
+
+Table products {
+  id bigint [pk, increment]
+  shop_id bigint [not null]
+  category_id bigint [not null]
+  name varchar(255) [not null, note: 'Danh FULLTEXT index cho UC02']
+  description text
+  specs json [note: 'Q13 (JSON): Thong so bo sung (toi da 20 cap ten-gia tri), chi hien thi, khong loc']
+  discontinued_at datetime [note: 'Ngung ban / xoa mem']
+  created_at datetime [not null]
+
+  indexes {
+    (id, shop_id) [unique, note: 'Ho tro khoa ngoai kep tu product_variants']
+  }
+}
+
+Table product_attributes {
+  id bigint [pk, increment]
+  product_id bigint [not null]
+  name varchar(50) [not null, note: 'Q13 (EAV): Ten thuoc tinh phan loai (Mau, Size...), toi da 3/san pham, trim']
+
+  indexes {
+    (product_id, name) [unique, note: 'Khong trung ten thuoc tinh trong cung 1 san pham (collation ci)']
+    (id, product_id) [unique, note: 'Ho tro khoa ngoai kep tu variant_attribute_values']
+    name [note: 'Index ho tro loc theo ten thuoc tinh xuyen san pham o UC02']
+  }
+}
+
+Table product_variants {
+  id bigint [pk, increment]
+  product_id bigint [not null]
+  shop_id bigint [not null, note: 'Lap co chu dich de ep SKU duy nhat theo shop va khop shop voi order_items']
+  sku varchar(100) [not null]
+  name varchar(255) [not null]
+  price bigint [not null, note: 'VND; CHECK price > 0 (BR04)']
+  stock int [not null, default: 0, note: 'CHECK stock >= 0 (BR04)']
+  discontinued_at datetime [note: 'Ngung ban / xoa mem']
+
+  indexes {
+    (shop_id, sku) [unique, note: 'BR03: SKU khong trung trong cung gian hang']
+    (id, shop_id) [unique, note: 'Ho tro khoa ngoai kep tu order_items']
+    (id, product_id) [unique, note: 'Ho tro khoa ngoai kep tu variant_attribute_values']
+  }
+  Note: 'CHECK: price > 0 AND stock >= 0. BR12 (khong trung to hop thuoc tinh phan loai trong cung san pham) kiem tra o tang ung dung + transaction.'
+}
+
+Table variant_attribute_values {
+  variant_id bigint [not null]
+  attribute_id bigint [not null]
+  product_id bigint [not null, note: 'Lap co chu dich de ep bien the chi gan gia tri cho thuoc tinh cua DUNG san pham do']
+  value varchar(100) [not null, note: 'Q13 (EAV): Gia tri phan loai (Do, XL, 256GB...), trim']
+
+  indexes {
+    (variant_id, attribute_id) [pk, note: 'Moi bien the co dung 1 gia tri cho moi thuoc tinh']
+    (attribute_id, value) [note: 'Index ho tro loc bien the theo thuoc tinh o UC02']
+  }
+}
+
+Table cart_items {
+  user_id bigint [not null]
+  variant_id bigint [not null]
+  quantity int [not null, note: 'CHECK quantity BETWEEN 1 AND 999']
+
+  indexes {
+    (user_id, variant_id) [pk]
+  }
+  Note: 'CHECK: quantity BETWEEN 1 AND 999. Trigger BEFORE INSERT/UPDATE ep BR11 (khong them hang cua shop minh vao gio).'
+}
+
+Table coupons {
+  id bigint [pk, increment]
+  code varchar(50) [not null, unique]
+  type discount_type [not null]
+  value bigint [not null, note: 'VND hoac %']
+  max_discount bigint [note: 'Tran giam, bat buoc > 0 neu type = phan_tram']
+  min_order_amount bigint [not null, default: 0]
+  usage_limit int [not null]
+  used_count int [not null, default: 0]
+  expires_at datetime [not null, note: 'Asia/Ho_Chi_Minh']
+  is_active boolean [not null, default: true]
+
+  Note: 'CHECK: used_count >= 0 AND used_count <= usage_limit AND min_order_amount >= 0 AND ((type = tien_co_dinh AND value > 0) OR (type = phan_tram AND value BETWEEN 1 AND 100 AND max_discount > 0))'
+}
+
+Table orders {
+  id bigint [pk, increment]
+  buyer_id bigint [not null]
+  coupon_id bigint
+  discount_amount bigint [not null, default: 0, note: 'CHECK discount_amount >= 0']
+  receiver_name varchar(255) [not null]
+  receiver_phone varchar(11) [not null]
+  receiver_address varchar(500) [not null]
+  coupon_returned_at datetime [note: 'Chi hoan luot 1 lan khi toan bo don con huy truoc giao']
+  created_at datetime [not null]
+
+  Note: 'Don tong. Trang thai tong hop suy ra tu sub_orders. CHECK: discount_amount >= 0.'
+}
+
+Table payments {
+  id bigint [pk, increment]
+  order_id bigint [not null, unique]
+  result payment_result [not null]
+  amount bigint [not null, note: 'CHECK amount >= 0']
+  created_at datetime [not null]
+}
+
+Table sub_orders {
+  id bigint [pk, increment]
+  order_id bigint [not null]
+  shop_id bigint [not null]
+  status sub_order_status [not null, default: 'cho_thanh_toan']
+  completed_at datetime [note: 'Co gia tri KHI VA CHI KHI status = da_nhan']
+  cancelled_at datetime [note: 'Co gia tri KHI VA CHI KHI status = da_huy']
+  refunded_at datetime [note: 'Chi co gia tri khi status = da_huy va don da thanh toan']
+
+  indexes {
+    (order_id, shop_id) [unique, note: 'BR06: Moi gian hang dung 1 don con trong 1 lan dat']
+    (id, shop_id) [unique, note: 'Ho tro khoa ngoai kep tu order_items']
+  }
+  Note: 'CHECK dong bo status & ngay: (status=da_nhan) <=> (completed_at IS NOT NULL); (status=da_huy) <=> (cancelled_at IS NOT NULL); (refunded_at IS NOT NULL) => (status=da_huy). Trigger: ep BR11 (buyer_id <> shop.owner_id) + ghi audit vao sub_order_status_logs.'
+}
+
+Table order_items {
+  id bigint [pk, increment]
+  sub_order_id bigint [not null]
+  variant_id bigint [not null]
+  shop_id bigint [not null, note: 'Lap co chu dich de ep dong hang va don con phai thuoc CUNG 1 gian hang']
+  quantity int [not null, note: 'CHECK quantity BETWEEN 1 AND 999']
+  unit_price bigint [not null, note: 'BR07: gia tai thoi diem dat; CHECK unit_price > 0']
+
+  indexes {
+    (sub_order_id, variant_id) [unique]
+  }
+}
+
+Table reviews {
+  order_item_id bigint [pk, note: 'BR09: moi dong hang toi da 1 danh gia']
+  rating tinyint [not null, note: 'CHECK rating BETWEEN 1 AND 5']
+  comment varchar(500)
+  created_at datetime [not null]
+
+  Note: 'Trigger BEFORE INSERT ep BR09 (chi danh gia khi sub_orders.status = da_nhan); Trigger BEFORE UPDATE/DELETE chan sua/xoa (Q10).'
+}
+
+Table sub_order_status_logs {
+  id bigint [pk, increment]
+  sub_order_id bigint [not null]
+  old_status sub_order_status [note: 'NULL khi tao don con moi']
+  new_status sub_order_status [not null]
+  changed_by bigint [note: 'ID user thuc hien (lay tu @app_user_id), NULL neu he thong']
+  changed_at datetime [not null]
+
+  indexes {
+    (sub_order_id, changed_at) [note: 'Truy van lich su trang thai don con theo thoi gian']
+  }
+  Note: 'Bang audit do Trigger AFTER INSERT / AFTER UPDATE tren sub_orders tu dong ghi.'
+}
+
+// --- KHOA NGOAI VA HANH VI ON DELETE / ON UPDATE ---
+
+Ref: shops.owner_id - users.id [delete: restrict, update: restrict]
+Ref: categories.parent_id > categories.id [delete: restrict, update: restrict]
+Ref: products.shop_id > shops.id [delete: restrict, update: restrict]
+Ref: products.category_id > categories.id [delete: restrict, update: restrict]
+
+// EAV thuoc tinh phan loai
+Ref: product_attributes.product_id > products.id [delete: cascade, update: restrict]
+Ref: product_variants.(product_id, shop_id) > products.(id, shop_id) [delete: restrict, update: restrict]
+Ref: variant_attribute_values.(variant_id, product_id) > product_variants.(id, product_id) [delete: cascade, update: restrict]
+Ref: variant_attribute_values.(attribute_id, product_id) > product_attributes.(id, product_id) [delete: restrict, update: restrict]
+
+// Gio hang (du lieu tam)
+Ref: cart_items.user_id > users.id [delete: cascade, update: restrict]
+Ref: cart_items.variant_id > product_variants.id [delete: cascade, update: restrict]
+
+// Don hang, thanh toan, danh gia (giu lich su -> restrict het)
+Ref: orders.buyer_id > users.id [delete: restrict, update: restrict]
+Ref: orders.coupon_id > coupons.id [delete: restrict, update: restrict]
+Ref: payments.order_id - orders.id [delete: restrict, update: restrict]
+Ref: sub_orders.order_id > orders.id [delete: restrict, update: restrict]
+Ref: sub_orders.shop_id > shops.id [delete: restrict, update: restrict]
+Ref: order_items.(sub_order_id, shop_id) > sub_orders.(id, shop_id) [delete: restrict, update: restrict]
+Ref: order_items.(variant_id, shop_id) > product_variants.(id, shop_id) [delete: restrict, update: restrict]
+Ref: reviews.order_item_id - order_items.id [delete: restrict, update: restrict]
+
+// Audit log
+Ref: sub_order_status_logs.sub_order_id > sub_orders.id [delete: restrict, update: restrict]
+Ref: sub_order_status_logs.changed_by > users.id [delete: set null, update: restrict]
