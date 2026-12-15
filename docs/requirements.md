@@ -1,10 +1,10 @@
 # Đặc tả yêu cầu DT05 — sàn thương mại điện tử nhiều người bán
 
 - Giai đoạn: **GĐ1 — đã duyệt**.
-- Ngày soạn và cập nhật duyệt: **2026-12-13**.
-- Người duyệt của nhóm đã chốt 16 use case, BR01–BR11 và Q01–Q12.
-- Căn cứ: [kế hoạch thực hiện](plan.md) và quyết định Q01–Q12 do người duyệt cung cấp; không sử dụng nguồn bên ngoài.
-- BR01–BR11 giữ nguyên nội dung; Q01–Q12 cụ thể hóa phạm vi và cách xử lý đã được duyệt. Luồng use case và điều kiện nghiệm thu bên dưới đã cập nhật theo các quyết định này.
+- Ngày soạn và cập nhật duyệt: **2026-12-13** (bản gốc); **2026-12-15** (cập nhật và duyệt bổ sung BR12, Q13 và cây danh mục nhiều cấp ở Q03/UC14).
+- Người duyệt của nhóm đã chốt 16 use case, BR01–BR12 và Q01–Q13.
+- Căn cứ: [kế hoạch thực hiện](plan.md) và quyết định Q01–Q13 do người duyệt cung cấp; không sử dụng nguồn bên ngoài.
+- BR01–BR12 giữ nguyên nội dung; Q01–Q13 cụ thể hóa phạm vi và cách xử lý đã được duyệt. Luồng use case và điều kiện nghiệm thu bên dưới đã cập nhật theo các quyết định này.
 - Đây là đặc tả hành vi, chưa phải chức năng đã triển khai hoặc kết quả kiểm thử. **Dừng sau cập nhật GĐ1; chưa làm GĐ2.**
 
 ## 1. Mục tiêu và phạm vi
@@ -28,6 +28,8 @@ Mọi thao tác dữ liệu riêng kiểm tra quyền và quyền sở hữu. Ng
 | Thuật ngữ | Nghĩa trong tài liệu |
 |---|---|
 | Sản phẩm / biến thể | Mặt hàng giới thiệu chung / lựa chọn cụ thể có SKU, giá và tồn kho để mua. |
+| Thuộc tính phân loại | Đặc điểm dùng để phân biệt các biến thể của cùng sản phẩm (màu, kích cỡ, dung lượng...); người mua có thể lọc theo thuộc tính này (Q13). |
+| Thông số bổ sung | Cặp tên–giá trị tự do mô tả thêm sản phẩm (chất liệu, xuất xứ...); chỉ hiển thị, không dùng để lọc (Q13). |
 | Lần đặt / đơn tổng | Một lần xác nhận mua, có thể chứa hàng nhiều người bán; là phạm vi thanh toán giả lập và tối đa 1 mã giảm giá. |
 | Đơn con | Phần hàng của một người bán trong lần đặt; phạm vi xử lý giao, hủy và ghi nhận doanh thu. |
 | Dòng hàng | Một lựa chọn biến thể và số lượng trong đơn; phạm vi giới hạn một đánh giá theo BR09. |
@@ -39,13 +41,14 @@ Mọi thao tác dữ liệu riêng kiểm tra quyền và quyền sở hữu. Ng
 
 Các thuật ngữ không phải danh sách bảng hoặc thiết kế quan hệ.
 
-Quy định nhập liệu theo Q01, Q04, Q10, Q12:
+Quy định nhập liệu theo Q01, Q04, Q10, Q12, Q13:
 
 - Trường bắt buộc không rỗng; chuỗi tên tối đa 255 ký tự.
 - Email cắt khoảng trắng đầu/cuối và chuyển chữ thường trước lưu/so sánh; không xác minh email. Mật khẩu tối thiểu 8 ký tự, băm bằng bcrypt/Argon2 theo GĐ5.
 - Giá là số nguyên dương theo VND; số lượng đặt là số nguyên 1–999. Tồn kho là số nguyên không âm, được bằng 0 theo BR04; không áp giới hạn số lượng đặt cho tồn kho.
 - SĐT gồm 10–11 chữ số. Nhận hàng bắt buộc có tên người nhận, SĐT và địa chỉ.
 - Đánh giá 1–5 sao nguyên; bình luận tùy chọn, tối đa 500 ký tự.
+- Thuộc tính biến thể theo Q13: tối đa 3 thuộc tính phân loại mỗi sản phẩm, tên tối đa 50 ký tự, giá trị tối đa 100 ký tự; tối đa 20 thông số bổ sung mỗi sản phẩm, tên tối đa 50 ký tự, giá trị tối đa 255 ký tự.
 - Dữ liệu demo sinh tự động bằng seeder/Faker, không dùng dữ liệu cá nhân thật.
 
 ## 3. Quy tắc nghiệp vụ đã duyệt
@@ -63,8 +66,9 @@ Quy định nhập liệu theo Q01, Q04, Q10, Q12:
 | BR09 | Chỉ người đã nhận hàng được đánh giá, mỗi dòng hàng một lần. | UC07, UC11 |
 | BR10 | Mã giảm giá phải còn hạn, đủ giá trị tối thiểu, còn lượt. | UC04, UC15 |
 | BR11 | Người bán không mua hàng của chính mình. | UC03, UC04 |
+| BR12 | Các biến thể của cùng một sản phẩm không được trùng tổ hợp giá trị thuộc tính phân loại. | UC09 |
 
-Q01 cụ thể hóa BR11: chủ gian hàng phải khác người mua. Q02 bổ sung chưa duyệt không được tạo sản phẩm và điều kiện ẩn gian hàng. Q06 chốt kiểm tra BR10/trừ lượt trong transaction đặt hàng; thanh toán không trừ lượt thêm hoặc kiểm tra lại lượt đã được tiêu thụ hợp lệ như một lần dùng mã mới.
+Q01 cụ thể hóa BR11: chủ gian hàng phải khác người mua. Q02 bổ sung chưa duyệt không được tạo sản phẩm và điều kiện ẩn gian hàng. Q06 chốt kiểm tra BR10/trừ lượt trong transaction đặt hàng; thanh toán không trừ lượt thêm hoặc kiểm tra lại lượt đã được tiêu thụ hợp lệ như một lần dùng mã mới. Q13 bổ sung BR12 và cách xử lý thuộc tính biến thể.
 
 ## 4. Danh mục 16 use case đã duyệt
 
@@ -109,12 +113,12 @@ Q01 cụ thể hóa BR11: chủ gian hàng phải khác người mua. Q02 bổ s
 - **Mục tiêu:** Tìm theo tên và tiêu chí đã chốt.
 - **Tiền điều kiện:** Chỉ sản phẩm chưa ngừng bán của gian hàng được phép bán nhận đơn mới.
 - **Luồng chính:**
-  1. Tìm tên bằng full-text, lọc theo danh mục và khoảng giá.
+  1. Tìm tên bằng full-text, lọc theo danh mục (chọn danh mục cha gồm cả sản phẩm thuộc các danh mục con cháu bên dưới), khoảng giá và giá trị thuộc tính phân loại (Q13): chọn nhiều giá trị của cùng một thuộc tính là điều kiện hoặc, nhiều thuộc tính khác nhau là điều kiện và.
   2. Sắp xếp giá tăng, giá giảm hoặc mới nhất; trả danh sách phân trang.
-  3. Xem biến thể, giá, kho; hàng hết kho vẫn hiện nhưng khóa nút mua.
+  3. Xem biến thể cùng thuộc tính phân loại, giá, kho và thông số bổ sung; hàng hết kho vẫn hiện nhưng khóa nút mua.
 - **Luồng lỗi:** Bộ lọc sai: yêu cầu sửa. Không có kết quả: danh sách rỗng. Gian hàng chưa duyệt/tạm khóa/tạm ẩn do chủ bị khóa: không hiển thị cho mua mới; gọi trực tiếp cũng không mua được. Hết kho/ngừng bán: từ chối mua.
 - **Hậu điều kiện:** Không giữ kho/chốt giá; khách muốn dùng giỏ phải đăng nhập.
-- **BR liên quan:** BR02. **Quyết định áp dụng:** Q02, Q03, Q11.
+- **BR liên quan:** BR02. **Quyết định áp dụng:** Q02, Q03, Q11, Q13.
 
 ### UC03 — Quản lý giỏ
 
@@ -206,13 +210,13 @@ Q01 cụ thể hóa BR11: chủ gian hàng phải khác người mua. Q02 bổ s
 - **Mục tiêu:** Tạo, sửa, ngừng bán sản phẩm/biến thể của mình.
 - **Tiền điều kiện:** Phiên hợp lệ; tạo/đăng cần đã duyệt, nhận đơn mới còn phải không khóa/ẩn.
 - **Luồng chính:**
-  1. Nhập sản phẩm và ít nhất một biến thể có SKU, giá nguyên dương VND, tồn kho nguyên không âm.
-  2. Kiểm tra quyền, BR03/BR04 và dữ liệu bắt buộc, lưu nhất quán.
+  1. Nhập sản phẩm; khai báo từ 0 đến 3 thuộc tính phân loại; nhập ít nhất một biến thể có SKU, giá nguyên dương VND, tồn kho nguyên không âm và giá trị cho từng thuộc tính phân loại của sản phẩm. Có thể thêm tối đa 20 thông số bổ sung (Q13).
+  2. Kiểm tra quyền, BR03/BR04/BR12 và dữ liệu bắt buộc, lưu nhất quán.
   3. Sửa thông tin/giá; đơn đã đặt giữ giá cũ. Điều chỉnh kho theo UC10.
-  4. Hàng đã có đơn chỉ ngừng bán (xóa mềm), không xóa cứng; giữ thông tin phục vụ đơn cũ.
-- **Luồng lỗi:** Chưa duyệt tạo/đăng, sai chủ, thiếu biến thể/xóa biến thể cuối: từ chối. SKU trùng cùng gian hàng, giá không dương/không nguyên, kho âm: từ chối; SKU trùng khác gian hàng không vi phạm BR03. Xóa cứng hàng đã có đơn: từ chối. Lỗi lưu: không để sản phẩm thiếu biến thể.
-- **Hậu điều kiện:** Sản phẩm có biến thể hợp lệ; hàng ngừng bán không nhận đơn mới, giữ lịch sử đơn.
-- **BR liên quan:** BR02, BR03, BR04, BR07. **Quyết định áp dụng:** Q02, Q04, Q11, Q12.
+  4. Hàng đã có đơn chỉ ngừng bán (xóa mềm), không xóa cứng; giữ thông tin phục vụ đơn cũ. Biến thể đã có đơn không được sửa giá trị thuộc tính phân loại.
+- **Luồng lỗi:** Chưa duyệt tạo/đăng, sai chủ, thiếu biến thể/xóa biến thể cuối: từ chối. SKU trùng cùng gian hàng, giá không dương/không nguyên, kho âm: từ chối; SKU trùng khác gian hàng không vi phạm BR03. Xóa cứng hàng đã có đơn: từ chối. Biến thể thiếu giá trị thuộc tính phân loại, trùng tổ hợp với biến thể khác của cùng sản phẩm (BR12), quá 3 thuộc tính phân loại, quá 20 thông số bổ sung hoặc vượt độ dài cho phép: từ chối. Sửa giá trị thuộc tính phân loại của biến thể đã có đơn: từ chối. Lỗi lưu: không để sản phẩm thiếu biến thể.
+- **Hậu điều kiện:** Sản phẩm có biến thể hợp lệ, mỗi biến thể có tổ hợp thuộc tính phân loại riêng; hàng ngừng bán không nhận đơn mới, giữ lịch sử đơn.
+- **BR liên quan:** BR02, BR03, BR04, BR07, BR12. **Quyết định áp dụng:** Q02, Q04, Q11, Q12, Q13.
 
 ### UC10 — Cập nhật tồn kho
 
@@ -272,15 +276,15 @@ Q01 cụ thể hóa BR11: chủ gian hàng phải khác người mua. Q02 bổ s
 ### UC14 — Quản lý danh mục
 
 - **Tác nhân:** Quản trị sàn.
-- **Mục tiêu:** Phân loại sản phẩm tối đa 2 cấp cha–con.
+- **Mục tiêu:** Phân loại sản phẩm dạng cây nhiều cấp (tối đa 4 cấp).
 - **Tiền điều kiện:** Phiên quản trị hợp lệ; tên bắt buộc, tối đa 255 ký tự.
 - **Luồng chính:**
-  1. Tạo/sửa danh mục cha hoặc con của danh mục cha.
-  2. Kiểm tra tối đa 2 cấp, không tự làm cha/vòng lặp; tên không trùng cùng cấp cha, kể cả các danh mục gốc trong cùng phạm vi cha.
+  1. Tạo/sửa danh mục gốc hoặc danh mục con thuộc một danh mục cha hợp lệ.
+  2. Kiểm tra tối đa 4 cấp, không tự làm cha/vòng lặp; tên không trùng cùng cấp cha, kể cả các danh mục gốc trong cùng phạm vi cha.
   3. Chỉ xóa cứng khi không còn sản phẩm và không còn con.
-- **Luồng lỗi:** Tên thiếu/dài/trùng cùng cha, cấp 3/vòng lặp/sai quyền: từ chối. Còn sản phẩm/con: chặn xóa cứng, không xóa dây chuyền.
-- **Hậu điều kiện:** Danh mục hợp lệ phục vụ tìm/lọc, không mất sản phẩm/lịch sử đơn.
-- **BR liên quan:** Không có BR01–BR11 trực tiếp. **Quyết định áp dụng:** Q03, Q12.
+- **Luồng lỗi:** Tên thiếu/dài/trùng cùng cha, vượt quá 4 cấp/vòng lặp/sai quyền: từ chối. Còn sản phẩm/con: chặn xóa cứng, không xóa dây chuyền.
+- **Hậu điều kiện:** Danh mục hợp lệ phục vụ tìm/lọc theo nhánh cây, không mất sản phẩm/lịch sử đơn.
+- **BR liên quan:** Không có BR01–BR12 trực tiếp. **Quyết định áp dụng:** Q03, Q12.
 
 ### UC15 — Quản lý khuyến mãi
 
@@ -308,7 +312,7 @@ Q01 cụ thể hóa BR11: chủ gian hàng phải khác người mua. Q02 bổ s
   4. Admin mở khóa lại; bỏ chặn do tài khoản khóa, nhưng vẫn kiểm tra duyệt/tạm khóa riêng của gian hàng khi bán.
 - **Luồng lỗi:** Thiếu lý do/sai quyền/không có mục tiêu/tự khóa/khóa admin khác: từ chối. Đã khóa/mở: trả trạng thái hiện có, không tác động trùng. Request phiên cũ sau khóa: hủy phiên và từ chối.
 - **Hậu điều kiện:** Khóa/mở đúng phạm vi; không xóa hoặc tự chuyển trạng thái đơn cũ.
-- **BR liên quan:** Không có BR01–BR11 trực tiếp; vẫn giữ ràng buộc đơn cũ. **Quyết định áp dụng:** Q02, Q11, Q12.
+- **BR liên quan:** Không có BR01–BR12 trực tiếp; vẫn giữ ràng buộc đơn cũ. **Quyết định áp dụng:** Q02, Q11, Q12.
 
 ## 6. Điều kiện nghiệm thu theo đặc tả đã duyệt
 
@@ -330,20 +334,19 @@ Các kịch bản là yêu cầu cho giai đoạn triển khai/kiểm thử; **c
 | AT12 | Sai sở hữu không thao tác dữ liệu riêng. Thiếu lý do/tự khóa/khóa admin khác bị chặn; khóa hợp lệ chặn login, hủy phiên ở request sau, ẩn gian hàng, không đổi đơn cũ; admin được mở khóa. | Q11 / UC01, UC03–UC16 có dữ liệu riêng |
 | AT13 | Hai nút thanh toán toàn lần: thành công → `cho_xu_ly`; thất bại hủy/hoàn kho ngay, không job quá hạn. Kết quả lặp không trừ/hoàn thêm/mở lại đơn hủy. Chỉ người bán `cho_xu_ly` → `dang_giao`, chỉ người mua `dang_giao` → `da_nhan`. | Q04–Q08 / UC05, UC11 |
 | AT14 | Chỉ `da_nhan` tính giá lúc đặt × lượng, không trừ mã sàn; ngày hoàn thành `Asia/Ho_Chi_Minh`. Người bán xem của mình, admin toàn sàn/từng gian hàng; các trạng thái khác không tính. | BR06, BR07 / Q09 / UC12 |
-| AT15 | Tìm tên full-text, lọc danh mục/giá, sắp giá tăng/giảm/mới nhất; hết kho hiện nhưng chặn mua, không giỏ khách. Danh mục ≤ 2 cấp, tên duy nhất cùng cha; chặn vòng lặp/cấp 3/xóa cứng mục còn sản phẩm hoặc con. | Q03 / UC02, UC03, UC14 |
+| AT15 | Tìm tên full-text, lọc danh mục (gồm cả nhánh con)/giá, sắp giá tăng/giảm/mới nhất; hết kho hiện nhưng chặn mua, không giỏ khách. Danh mục dạng cây ≤ 4 cấp, tên duy nhất cùng cha; chặn vòng lặp/vượt quá 4 cấp/xóa cứng mục còn sản phẩm hoặc con. | Q03 / UC02, UC03, UC14 |
 | AT16 | Trường bắt buộc rỗng/tên > 255/SĐT ngoài 10–11 chữ số hoặc chứa ký tự khác bị chặn. Nhận hàng đủ tên/SĐT/địa chỉ, VND nguyên/không thuế/ship 0. Demo chỉ seeder/Faker sinh tự động. | Q04, Q12 / các luồng nhập liệu |
+| AT17 | Sản phẩm có thuộc tính phân loại: hai biến thể cùng tổ hợp giá trị bị chặn; biến thể thiếu giá trị, quá 3 thuộc tính, quá 20 thông số hoặc vượt độ dài bị chặn. Biến thể đã có đơn không sửa được giá trị phân loại, chỉ ngừng bán. Lọc nhiều giá trị cùng thuộc tính theo điều kiện hoặc, nhiều thuộc tính theo điều kiện và; thông số bổ sung hiển thị nhưng không dùng để lọc. | BR12 / Q13 / UC02, UC09 |
 
 Kiểm thử MySQL thật, EXPLAIN ANALYZE, k6/demo rollback thuộc GĐ7 theo [kế hoạch thực hiện](plan.md); chỉ ghi kết quả sau khi chạy.
 
-## 7. Quyết định Q01–Q12 đã chốt
-
-Ngày duyệt **2026-12-13**. Đây là quyết định do người duyệt cung cấp, không còn phương án Q01–Q12 chờ chọn.
+## 7. Quyết định Q01–Q13 đã chốt
 
 | Mã | Quyết định đã chốt | Trạng thái |
 |---|---|---|
 | Q01 | Một tài khoản vừa mua vừa bán; tối đa 1 gian hàng/người bán. BR11: chủ gian hàng khác người mua. Admin seeder, không đăng ký web. Email cắt khoảng trắng, chuyển chữ thường; không xác minh email; mật khẩu tối thiểu 8 ký tự. | Đã duyệt |
 | Q02 | Hồ sơ tên/mô tả/địa chỉ/SĐT, bị từ chối sửa/gửi lại. Chưa duyệt không tạo/đăng sản phẩm. Admin tạm khóa gian hàng: ẩn sản phẩm với khách mua mới, đơn cũ tiếp tục. Hàng đã có đơn chỉ ngừng bán/xóa mềm, không xóa cứng. | Đã duyệt |
-| Q03 | Tìm tên full-text, lọc danh mục/khoảng giá, sắp giá tăng/giảm/mới nhất. Hết kho vẫn hiện/khóa mua. Chỉ giỏ đăng nhập. Danh mục ≤ 2 cấp cha–con, tên duy nhất cùng cha; còn sản phẩm/con không xóa cứng. | Đã duyệt |
+| Q03 | Tìm tên full-text, lọc danh mục (chọn danh mục cha gồm cả các danh mục con cháu)/khoảng giá, sắp giá tăng/giảm/mới nhất. Hết kho vẫn hiện/khóa mua. Chỉ giỏ đăng nhập. Danh mục dạng cây ≤ 4 cấp, không vòng lặp, tên duy nhất cùng cha; còn sản phẩm/con không xóa cứng. | Đã duyệt |
 | Q04 | Nhận hàng tên/SĐT/địa chỉ; VND nguyên, không thuế, ship 0. Giá đổi lúc đặt: báo tải lại giỏ. Chống đặt lặp bằng khóa giao dịch/kiểm tra giỏ rỗng trong transaction. Cập nhật kho `SELECT ... FOR UPDATE` không ghi đè mất biến động đặt/hủy. | Đã duyệt |
 | Q05 | Giả lập toàn lần đặt, 2 nút thành công/thất bại. Trừ kho ngay lúc đặt; thất bại hủy/hoàn kho ngay, không job đếm ngược. Hủy đã thanh toán ghi đã hoàn tiền giả lập. | Đã duyệt |
 | Q06 | Mã toàn sàn do admin; tiền cố định hoặc % có trần, tối đa 1 mã/lần. Mức tối thiểu trên tổng tiền hàng. Trừ lượt trong transaction đặt có khóa dòng; hủy toàn bộ trước giao hoàn lượt, hủy một phần không hoàn. Hạn `Asia/Ho_Chi_Minh`. | Đã duyệt |
@@ -353,6 +356,7 @@ Ngày duyệt **2026-12-13**. Đây là quyết định do người duyệt cung
 | Q10 | 1–5 sao nguyên, bình luận tùy chọn ≤ 500 ký tự, không hạn thời gian sau nhận; không sửa/xóa, đúng 1 đánh giá/dòng theo BR09. | Đã duyệt |
 | Q11 | Khóa bắt buộc lý do, chặn login mới/hủy phiên ở request tiếp theo. Đơn cũ tiếp tục, gian hàng chủ bị khóa tạm ẩn. Admin mở khóa được; không tự khóa/khóa admin khác. | Đã duyệt |
 | Q12 | Trường bắt buộc không rỗng, tên ≤ 255, giá/số lượng nguyên dương, số lượng đặt 1–999; SĐT 10–11 số. Demo sinh tự động seeder/Faker, không dữ liệu cá nhân thật. Tồn kho vẫn được 0 theo BR04. | Đã duyệt |
+| Q13 | Thuộc tính biến thể gồm hai loại. (1) Thuộc tính phân loại (màu, kích cỡ, dung lượng...): người bán khai báo tối đa 3 tên thuộc tính cho mỗi sản phẩm, mỗi biến thể có đúng một giá trị cho mỗi thuộc tính đó; dùng để phân biệt biến thể và để người mua lọc; tổ hợp giá trị không trùng giữa các biến thể cùng sản phẩm (BR12). (2) Thông số bổ sung: tối đa 20 cặp tên–giá trị tự do mỗi sản phẩm, chỉ hiển thị, không lọc, không ràng buộc. Tên và giá trị được cắt khoảng trắng đầu/cuối; tên thuộc tính so sánh không phân biệt hoa thường để lọc được giữa các sản phẩm. Biến thể đã có đơn: không sửa giá trị thuộc tính phân loại, chỉ ngừng bán. Cách lưu trong CSDL do nhóm quyết định ở GĐ2. | Đã duyệt |
 
 Các quyết định chưa chỉ định công thức phân bổ/làm tròn giảm giá toàn sàn giữa đơn con hoặc tên từng trạng thái tổng hợp của đơn tổng. Tài liệu không tự thêm công thức/nhãn: khi triển khai phải giữ VND nguyên, hủy độc lập, hoàn lượt Q06, ghi hoàn tiền giả lập Q05 và doanh thu Q09.
 
@@ -379,7 +383,8 @@ Không hủy từ `dang_giao`/`da_nhan`, mở lại `da_huy`, giao thất bại/
 
 ## 10. Xác nhận duyệt và điểm dừng
 
-- **Trạng thái duyệt GĐ1: Đã duyệt ngày 2026-12-13.** Người duyệt của nhóm đã chốt 16 use case, BR01–BR11 và Q01–Q12.
+- **Trạng thái duyệt GĐ1: Đã duyệt ngày 2026-12-13** (16 use case, BR01–BR11, Q01–Q12).
+- **Cập nhật duyệt ngày 2026-12-15:** Đã chốt duyệt BR12, Q13, các chỉnh sửa UC02/UC09, AT17 và cập nhật cây danh mục tối đa 4 cấp (Q03, UC14, AT15).
 - Mã, seeder, transaction, khóa dòng, test nêu ở đây là yêu cầu cho giai đoạn triển khai; chưa thực hiện trong lần sửa tài liệu này.
 - Công nghệ/yêu cầu khác theo [kế hoạch thực hiện](plan.md) và [README](../README.md); không thêm thư viện/sửa lược đồ.
 - **Chưa bắt đầu GĐ2.** Nhóm tự xây dựng ERD, chuẩn hóa và tổ chức rà soát trước khi trình duyệt.
