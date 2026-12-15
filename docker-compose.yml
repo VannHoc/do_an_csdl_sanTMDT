@@ -10,6 +10,7 @@ services:
       APP_ENV: local
       APP_DEBUG: "true"
       APP_URL: http://localhost:8000
+      TZ: Asia/Ho_Chi_Minh
       DB_CONNECTION: mysql
       DB_HOST: db
       DB_PORT: 3306
@@ -31,9 +32,16 @@ services:
 
   db:
     image: mysql:8.4.13
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+07:00
+      - --innodb-ft-min-token-size=2
+      - --log-bin-trust-function-creators=1
     env_file:
       - ./.mysql-root.env
     environment:
+      TZ: Asia/Ho_Chi_Minh
       MYSQL_DATABASE: ${DB_DATABASE:?Run scripts/setup.ps1 first}
       MYSQL_USER: ${DB_USERNAME:?Run scripts/setup.ps1 first}
       MYSQL_PASSWORD: ${DB_PASSWORD:?Run scripts/setup.ps1 first}

@@ -5,7 +5,6 @@ namespace Database\Factories;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 /**
  * @extends Factory<User>
@@ -26,20 +25,33 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->name(),
-            'email' => fake()->unique()->safeEmail(),
-            'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
-            'remember_token' => Str::random(10),
+            'email' => strtolower(trim(fake()->unique()->safeEmail())),
+            'password_hash' => static::$password ??= Hash::make('password123'),
+            'role' => 'user',
+            'locked_at' => null,
+            'lock_reason' => null,
+            'created_at' => now(),
         ];
     }
 
     /**
-     * Indicate that the model's email address should be unverified.
+     * Tạo tài khoản quản trị viên.
      */
-    public function unverified(): static
+    public function admin(): static
     {
         return $this->state(fn (array $attributes) => [
-            'email_verified_at' => null,
+            'role' => 'admin',
+        ]);
+    }
+
+    /**
+     * Tạo tài khoản bị khóa kèm lý do hợp lệ.
+     */
+    public function locked(string $reason = 'Vi phạm quy định sàn'): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'locked_at' => now(),
+            'lock_reason' => $reason,
         ]);
     }
 }
