@@ -46,7 +46,7 @@ Lược đồ gồm **15 bảng** và **5 kiểu Enum** (`user_role`, `shop_stat
 
 ### 2.2. Quy tắc `ON DELETE / ON UPDATE` và ràng buộc `CHECK` đồng bộ
 
-- **`ON UPDATE RESTRICT`** cho toàn bộ 19 khóa ngoại vì mọi khóa chính đều là khóa thay thế `bigint` tự tăng, không thay đổi giá trị ID.
+- **`ON UPDATE RESTRICT`** cho toàn bộ 20 khóa ngoại (gồm 15 `ON DELETE RESTRICT`, 4 `ON DELETE CASCADE`, 1 `ON DELETE SET NULL`) vì 12 bảng dùng khóa chính thay thế `bigint` tự tăng và 3 bảng còn lại dùng khóa chính không tự tăng kế thừa từ các khóa `bigint` đó (`cart_items`, `variant_attribute_values`, `reviews`), không thay đổi giá trị ID.
 - **`ON DELETE RESTRICT`** cho toàn bộ các bảng dữ liệu lõi và lịch sử giao dịch (`users`, `shops`, `categories`, `products`, `product_variants`, `orders`, `payments`, `sub_orders`, `order_items`, `reviews`, `sub_order_status_logs`) nhằm bảo vệ lịch sử đơn hàng và tuân thủ quy định cấm xóa cứng (Q02, Q03, Q11). Riêng `variant_attribute_values.attribute_id` để `RESTRICT` để cấm xóa tên thuộc tính khi còn biến thể đang tham chiếu.
 - **`ON DELETE CASCADE`** chỉ áp dụng cho dữ liệu tạm hoặc phụ thuộc hoàn toàn vào bản ghi chưa phát sinh giao dịch: `cart_items` (theo `user_id`, `variant_id`), `variant_attribute_values` (theo `variant_id`), `product_attributes` (theo `product_id`).
 - **`ON DELETE SET NULL`** áp dụng cho `sub_order_status_logs.changed_by` → `users.id` để bảo toàn nhật ký kiểm toán.
