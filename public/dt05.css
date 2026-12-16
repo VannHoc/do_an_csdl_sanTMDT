@@ -1,0 +1,81 @@
+* {box-sizing:border-box}
+body {margin:0;background:#f5f7f6;color:#172f33;font:15px/1.5 "Segoe UI",Arial,sans-serif}
+header {background:white;border-bottom:1px solid #e0e7e4}
+nav,main {width:min(1240px,94%);margin:auto}
+nav,.between,.brand,.account,.bar,.period,.pair {display:flex;align-items:center;gap:14px}
+header nav {gap:28px;min-height:70px;flex-wrap:wrap}
+header nav>a {color:#526466;font-weight:600}
+.brand {color:#133e39;font-size:22px;gap:9px;font-weight:800;letter-spacing:-.7px}
+.active {color:#096252;box-shadow:0 3px #218473;padding:22px 0}
+.account {margin-left:auto}
+main {padding:34px 0 64px}
+a,.link,summary {color:#116557;text-decoration:none;cursor:pointer;font-weight:600}
+a:hover,.link:hover {text-decoration:underline}
+h1,h2,h3,p {margin:0}
+h1 {font-size:clamp(26px,3vw,34px);letter-spacing:-1px;margin-bottom:12px}
+h2 {font-size:19px}
+h3 {font-size:17px;line-height:1.4;margin:16px 0 8px}
+small,.muted {font-size:14px;color:#53696d}
+input,select,button {font:inherit;border:1px solid #cddbd8;border-radius:9px;background:white;color:inherit;min-width:0;padding:11px 13px}
+button {background:#116557;color:white;border-color:transparent;cursor:pointer;font-weight:600;padding-inline:23px}
+button:hover {background:#0d5246}
+.link,.link:hover {background:transparent;padding:0;font-size:14px}
+.bar {margin:18px 0 30px}
+.bar input {flex:1}
+.bar select {max-width:33%}
+.between {justify-content:space-between}
+.panel {border:1px solid #dfe7e5;background:white;border-radius:14px;padding:20px;min-width:0;overflow-wrap:anywhere}
+.catalog {display:grid;grid-template-columns:264px 1fr;gap:26px;align-items:start}
+section {min-width:0}
+fieldset {border:0;padding:0;margin:22px 0;min-width:0}
+legend, label {font-weight:600;font-size:14px}
+legend {margin-bottom:8px}
+.pair input {width:50%;padding:9px}
+.wide {width:100%;margin-top:18px}
+details {border-top:1px solid #e0e7e4;padding:14px 0}
+.options {display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.options label {display:flex;align-items:center;gap:6px;background:#f1f6f4;border-radius:6px;padding:6px 9px;cursor:pointer;font-weight:400}
+.options input {accent-color:#116557;margin:0}
+.tools {margin-bottom:14px;flex-wrap:wrap}
+.tools select {padding:7px 10px;font-size:14px}
+.cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:14px}
+article {display:flex;flex-direction:column}
+article h3 {min-height:3em}
+article strong {display:block;color:#126053;font-size:17px;margin:20px 0 14px}
+article details {padding-bottom:0}
+article details p {margin:12px 0;font-size:14px}
+.badge {padding:4px 9px;border-radius:30px;color:#126053;background:#e2f5eb;font-size:12px;font-weight:600;white-space:nowrap}
+.out {color:#943b1e;background:#ffede0}
+.empty {grid-column:1/-1}
+.pager {justify-content:center;margin-top:20px}
+.login {max-width:420px;margin:6vh auto;padding:32px}
+.login label {display:block;margin-top:16px}
+.login input,.period input,.period select {display:block;margin-top:6px;width:100%}
+.period {align-items:end;margin:24px 0;flex-wrap:wrap}
+.period label:first-child,.period h2 {flex:1;min-width:185px}
+.period h2 {align-self:center}
+.period button {font-size:14px}
+.metrics {margin-bottom:22px}
+.metrics strong {display:block;margin-top:8px;font-size:clamp(18px,2.2vw,29px)}
+.metrics div:first-child {background:#124f46;color:white}
+.breakdown {margin-bottom:16px}
+.scroll {overflow:auto;max-height:680px}
+table {width:100%;border-collapse:collapse;font-size:14px;margin-top:12px;white-space:nowrap}
+td,th {padding:12px;text-align:left;border-bottom:1px solid #e5ebe9}
+td:last-child,th:last-child {text-align:right;font-weight:600}
+th {color:#526466;background:#f6f8f7;position:sticky;top:0}
+.error {padding:14px;background:#ffede3;color:#863411;margin-bottom:16px;border-radius:9px}
+@media(max-width:1100px){.catalog .cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){
+.catalog {grid-template-columns:1fr}
+header nav {gap:14px}
+.account {margin:0 0 8px}
+.account span {display:none}
+.bar {flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.bar input {flex-basis:100%}
+.bar select {flex:1;max-width:none}
+.metrics {grid-template-columns:1fr}
+.period label,.period button {width:100%}
+main {padding-top:20px}
+}
+@media(max-width:560px){.catalog .cards{grid-template-columns:1fr}article h3{min-height:auto}.account{width:100%}.account span{display:block}header nav{font-size:14px}}
