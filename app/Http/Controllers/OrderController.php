@@ -15,7 +15,7 @@ class OrderController extends Controller
         abort_unless($buyer, 401);
 
         return response()->json(Order::query()->where('buyer_id', $buyer->id)
-            ->with(['payment', 'subOrders.shop:id,name', 'subOrders.items.variant:id,sku,name'])
+            ->with(['payment', 'subOrders.shop:id,name', 'subOrders.items.variant:id,sku,name', 'subOrders.items.review'])
             ->orderByDesc('id')->paginate(20));
     }
 

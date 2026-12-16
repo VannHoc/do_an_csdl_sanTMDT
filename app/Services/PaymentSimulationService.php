@@ -35,7 +35,8 @@ class PaymentSimulationService
                     ->value('amount');
                 $amount = max(0, $subtotal - (int) $order->discount_amount);
 
-                DB::statement('SET @app_user_id = ?', [$buyerId]);
+                // A failed payment is cancelled by the system, not by the buyer.
+                DB::statement('SET @app_user_id = ?', [$result === 'thanh_cong' ? $buyerId : null]);
                 if ($result === 'thanh_cong') {
                     DB::table('payments')->insert([
                         'order_id' => $orderId,

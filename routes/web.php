@@ -25,6 +25,7 @@ Route::post('/login', [AuthController::class, 'login'])->name('login');
 Route::get('/products', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/openapi.yaml', fn () => response()->file(base_path('docs/api/dt05.openapi.yaml'), ['Content-Type' => 'application/yaml; charset=utf-8']))->name('openapi');
 Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
+Route::middleware(['auth', EnsureAccountUnlocked::class])->get('/me', [AuthController::class, 'me'])->name('me');
 Route::middleware(['auth', EnsureAccountUnlocked::class])->post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::middleware(['auth', EnsureAccountUnlocked::class])->prefix('seller/products')->name('seller.products.')->group(function (): void {

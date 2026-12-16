@@ -12,7 +12,7 @@ class CategoryController extends Controller
 {
     public function index(): JsonResponse
     {
-        return response()->json(Category::query()->with('children')->orderBy('name')->get());
+        return response()->json(Category::query()->with('children.children.children')->orderBy('name')->get());
     }
 
     public function store(Request $request): JsonResponse

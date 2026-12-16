@@ -27,8 +27,9 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Demo seeding failed.' }
     }
 
-    Write-Host 'DT05 is running at http://localhost:8000'
-    Write-Host 'OpenAPI: http://localhost:8000/openapi.yaml'
+    $appForwardPort = if ($env:APP_FORWARD_PORT) { $env:APP_FORWARD_PORT } else { '8000' }
+    Write-Host "DT05 is running at http://localhost:$appForwardPort"
+    Write-Host "OpenAPI: http://localhost:$appForwardPort/openapi.yaml"
 }
 finally {
     Pop-Location

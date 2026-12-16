@@ -1,10 +1,11 @@
 openapi: 3.1.0
 info:
-  title: DT05 Seller Product API
+  title: DT05 Marketplace API
   version: 0.1.0
   description: |
-    CRUD sản phẩm cho gian hàng của tài khoản đang đăng nhập. Giá VND là số nguyên.
-    Tạo sản phẩm và các biến thể ban đầu nằm trong cùng transaction.
+    Tài khoản, gian hàng, catalog, giỏ hàng, đơn hàng, quản trị và doanh thu.
+    Phiên đăng nhập dùng cookie; các thao tác thay đổi dữ liệu cần X-CSRF-TOKEN.
+    Giá VND là số nguyên. Tạo sản phẩm và các biến thể ban đầu nằm trong cùng transaction.
 servers:
   - url: /
 paths:
@@ -24,7 +25,7 @@ paths:
                 password: { type: string, minLength: 8 }
                 password_confirmation: { type: string }
       responses:
-        '201': { description: Tài khoản user đã tạo và đăng nhập }
+        '201': { description: Tài khoản user đã tạo, đăng nhập; phản hồi có csrf_token mới }
         '422': { description: Email đã dùng hoặc dữ liệu không hợp lệ }
   /login:
     post:
@@ -38,14 +39,21 @@ paths:
               required: [email, password]
               properties: { email: { type: string, format: email }, password: { type: string } }
       responses:
-        '200': { description: Phiên đăng nhập được tạo }
-        '403': { description: Tài khoản bị khóa }
+        '200': { description: Phiên đăng nhập được tạo; phản hồi có csrf_token mới }
+        '403': { description: Tài khoản bị khóa; phản hồi có csrf_token mới }
         '422': { description: Thông tin đăng nhập sai }
+  /me:
+    get:
+      summary: Thông tin tài khoản đang đăng nhập
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { description: ID, tên, email và role của tài khoản }
+        '401': { description: Chưa đăng nhập }
   /logout:
     post:
       summary: Đăng xuất và hủy phiên hiện tại
       security: [{ sessionCookie: [], csrfToken: [] }]
-      responses: { '200': { description: Đã đăng xuất } }
+      responses: { '200': { description: Đã đăng xuất; phản hồi có csrf_token mới } }
   /products:
     get:
       summary: Tìm kiếm sản phẩm công khai
@@ -74,11 +82,11 @@ paths:
   /categories:
     get:
       summary: Danh sách danh mục
-      responses: { '200': { description: Danh mục và các con trực tiếp } }
+      responses: { '200': { description: Cây danh mục tối đa 4 cấp } }
   /my-shop:
     get:
       summary: Xem hồ sơ gian hàng của mình
-      security: [{ sessionCookie: [], csrfToken: [] }]
+      security: [{ sessionCookie: [] }]
       responses: { '200': { description: Hồ sơ hoặc null }, '401': { description: Chưa đăng nhập } }
     post:
       summary: Nộp hoặc gửi lại hồ sơ đăng ký gian hàng
@@ -99,7 +107,7 @@ paths:
   /admin/shops:
     get:
       summary: Danh sách gian hàng để duyệt
-      security: [{ sessionCookie: [], csrfToken: [] }]
+      security: [{ sessionCookie: [] }]
       responses: { '200': { description: Danh sách phân trang }, '403': { description: Không phải admin } }
   /admin/shops/{shop}/review:
     patch:
@@ -126,7 +134,7 @@ paths:
   /admin/categories:
     get:
       summary: Danh sách danh mục quản trị
-      security: [{ sessionCookie: [], csrfToken: [] }]
+      security: [{ sessionCookie: [] }]
       responses: { '200': { description: Danh mục } }
     post:
       summary: Tạo danh mục tối đa 4 cấp
@@ -156,7 +164,7 @@ paths:
   /admin/coupons:
     get:
       summary: Danh sách mã giảm giá
-      security: [{ sessionCookie: [], csrfToken: [] }]
+      security: [{ sessionCookie: [] }]
       responses: { '200': { description: Mã giảm giá phân trang } }
     post:
       summary: Tạo mã giảm giá toàn sàn
@@ -192,7 +200,7 @@ paths:
   /admin/users:
     get:
       summary: Danh sách tài khoản
-      security: [{ sessionCookie: [], csrfToken: [] }]
+      security: [{ sessionCookie: [] }]
       responses: { '200': { description: Tài khoản phân trang, không gồm mật khẩu } }
   /admin/users/{user}/lock:
     patch:
@@ -214,7 +222,7 @@ paths:
   /seller/products:
     get:
       summary: Liệt kê sản phẩm của gian hàng hiện tại
-      security: [{ sessionCookie: [], csrfToken: [] }]
+      security: [{ sessionCookie: [] }]
       responses:
         '200': { description: Danh sách phân trang }
         '401': { description: Chưa đăng nhập }
@@ -241,7 +249,7 @@ paths:
         schema: { type: integer, minimum: 1 }
     get:
       summary: Xem sản phẩm thuộc gian hàng hiện tại
-      security: [{ sessionCookie: [], csrfToken: [] }]
+      security: [{ sessionCookie: [] }]
       responses:
         '200': { description: Sản phẩm và biến thể }
         '404': { description: Không tìm thấy sản phẩm trong gian hàng hiện tại }
@@ -372,7 +380,7 @@ paths:
   /cart/items:
     get:
       summary: Xem giỏ hàng hiện tại
-      security: [{ sessionCookie: [], csrfToken: [] }]
+      security: [{ sessionCookie: [] }]
       responses:
         '200': { description: Các dòng giỏ kèm giá và tồn kho hiện tại }
         '401': { description: Chưa đăng nhập }
@@ -422,7 +430,7 @@ paths:
   /orders:
     get:
       summary: Danh sách đơn tổng của người mua đang đăng nhập
-      security: [{ sessionCookie: [], csrfToken: [] }]
+      security: [{ sessionCookie: [] }]
       responses: { '200': { description: Đơn và các đơn con phân trang } }
     post:
       summary: Đặt toàn bộ giỏ qua stored procedure
@@ -456,7 +464,7 @@ paths:
   /seller/orders:
     get:
       summary: Danh sách đơn con thuộc gian hàng của seller
-      security: [{ sessionCookie: [], csrfToken: [] }]
+      security: [{ sessionCookie: [] }]
       responses: { '200': { description: Đơn con phân trang }, '403': { description: Tài khoản chưa có gian hàng } }
   /orders/{order}/payment:
     post:
@@ -545,7 +553,7 @@ paths:
     get:
       summary: Xem doanh thu đã hoàn thành trong khoảng ngày
       description: Người bán chỉ xem shop của mình; quản trị được xem toàn sàn hoặc truyền shop_id. Tính đơn giá chốt nhân số lượng theo ngày hoàn thành, múi giờ Asia/Ho_Chi_Minh.
-      security: [{ sessionCookie: [], csrfToken: [] }]
+      security: [{ sessionCookie: [] }]
       parameters:
         - in: query
           name: from

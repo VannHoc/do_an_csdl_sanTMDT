@@ -11,6 +11,19 @@ use Illuminate\Validation\Rule;
 
 class AuthController extends Controller
 {
+    public function me(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        abort_unless($user, 401, 'Bạn cần đăng nhập.');
+
+        return response()->json([
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $user->role,
+        ]);
+    }
+
     public function register(Request $request): JsonResponse
     {
         $email = mb_strtolower(trim((string) $request->input('email')));
@@ -30,7 +43,13 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return response()->json(['id' => $user->id, 'name' => $user->name, 'email' => $user->email], 201);
+        return response()->json([
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $user->role,
+            'csrf_token' => $request->session()->token(),
+        ], 201);
     }
 
     public function login(Request $request): JsonResponse
@@ -49,12 +68,18 @@ class AuthController extends Controller
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
-            return response()->json(['message' => 'Tài khoản đang bị khóa.'], 403);
+            return response()->json(['message' => 'Tài khoản đang bị khóa.', 'csrf_token' => $request->session()->token()], 403);
         }
 
         $user = Auth::user();
 
-        return response()->json(['id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'role' => $user->role]);
+        return response()->json([
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $user->role,
+            'csrf_token' => $request->session()->token(),
+        ]);
     }
 
     public function logout(Request $request): JsonResponse
@@ -63,6 +88,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return response()->json(['message' => 'Đã đăng xuất.']);
+        return response()->json(['message' => 'Đã đăng xuất.', 'csrf_token' => $request->session()->token()]);
     }
 }
