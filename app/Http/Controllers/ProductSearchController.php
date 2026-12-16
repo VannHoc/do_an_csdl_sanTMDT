@@ -24,7 +24,9 @@ class ProductSearchController extends Controller
         SQL));
         $facets = DB::table('product_attributes as a')
             ->join('variant_attribute_values as v', 'v.attribute_id', '=', 'a.id')
-            ->join('v_sellable_products as s', 's.variant_id', '=', 'v.variant_id')
+            ->join('v_sellable_products as s', fn ($join) => $join
+                ->on('s.variant_id', '=', 'v.variant_id')
+                ->on('s.product_id', '=', 'v.product_id'))
             ->select('a.name', 'v.value')->distinct()->orderBy('a.name')->orderBy('v.value')
             ->get()->groupBy('name')->map(fn ($rows) => $rows->pluck('value'));
 
@@ -44,11 +46,29 @@ class ProductSearchController extends Controller
 
         $variants = SellableProduct::query();
         if ($request->filled('q')) {
-            // Dùng trực tiếp FULLTEXT của products.name, buộc khớp từng từ tìm kiếm.
-            $tokens = preg_split('/[^\pL\pN]+/u', $data['q'], -1, PREG_SPLIT_NO_EMPTY);
-            $term = implode(' ', array_map(fn ($token) => '+'.$token.'*', $tokens));
-            $variants->whereIn('product_id', DB::table('products')->select('id')
-                ->whereFullText('name', $term, ['mode' => 'boolean']));
+            $tokens = array_values(array_unique(preg_split('/[^\pL\pN]+/u', $data['q'], -1, PREG_SPLIT_NO_EMPTY)));
+            // InnoDB bỏ qua từ ngắn và từ dừng như "An" trong "Mộc An".
+            // Giữ điều kiện tiền tố cho các từ này tại đầu mỗi từ trong tên.
+            $unindexed = DB::select(<<<'SQL'
+                SELECT t.token FROM JSON_TABLE(?, '$[*]' COLUMNS(token VARCHAR(255) PATH '$')) t
+                WHERE CHAR_LENGTH(t.token) < @@innodb_ft_min_token_size
+                   OR CHAR_LENGTH(t.token) > @@innodb_ft_max_token_size
+                   OR (@@innodb_ft_enable_stopword AND EXISTS (
+                       SELECT 1 FROM information_schema.INNODB_FT_DEFAULT_STOPWORD sw
+                       WHERE CONVERT(sw.value USING utf8mb4) COLLATE utf8mb4_0900_ai_ci = t.token
+                   ))
+            SQL, [json_encode($tokens, JSON_THROW_ON_ERROR)]);
+            $fallback = array_column($unindexed, 'token');
+            $indexed = array_diff($tokens, $fallback);
+            $names = DB::table('products')->select('id');
+            if ($indexed || ! $tokens) {
+                $term = implode(' ', array_map(fn ($token) => '+'.$token.'*', $indexed));
+                $names->whereFullText('name', $term, ['mode' => 'boolean']);
+            }
+            foreach ($fallback as $token) {
+                $names->where('name', 'regexp', '(^|[^[:alnum:]])'.$token);
+            }
+            $variants->whereIn('product_id', $names);
         }
         if ($request->filled('category')) {
             $variants->whereIn('category_id', $categories->filter(

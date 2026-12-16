@@ -69,7 +69,7 @@ class CatalogRevenueTest extends TestCase
 
     public function test_filters_apply_to_same_variant_and_prices_are_inclusive(): void
     {
-        $row = DB::table('v_sellable_products')->whereIn('variant_id', DB::table('variant_attribute_values')->select('variant_id')->groupBy('variant_id')->havingRaw('count(*)>=2'))->first();
+        $row = DB::table('v_sellable_products')->whereIn('variant_id', DB::table('variant_attribute_values')->select('variant_id')->groupBy('variant_id')->havingRaw('count(*)>=2'))->orderBy('variant_id')->first();
         $attrs = DB::table('variant_attribute_values as v')->join('product_attributes as a', 'a.id', '=', 'v.attribute_id')->where('variant_id', $row->variant_id)->pluck('value', 'name');
         $filters = $attrs->map(fn ($v) => [$v])->all();
         $url = '/tim-kiem?'.http_build_query(['q' => $row->product_name, 'filters' => $filters, 'min' => $row->price, 'max' => $row->price]);
@@ -83,11 +83,26 @@ class CatalogRevenueTest extends TestCase
 
     public function test_out_of_stock_visible_and_unavailable_shops_excluded(): void
     {
-        $row = DB::table('v_sellable_products')->where('stock', 0)->first();
-        $this->getJson('/tim-kiem?'.http_build_query(['q' => $row->product_name]))->assertOk()->assertJsonFragment(['variant_id' => $row->variant_id, 'stock' => 0]);
+        $row = DB::table('v_sellable_products')->where('stock', 0)->orderBy('variant_id')->first();
+        $page = $this->getJson('/tim-kiem?'.http_build_query(['q' => $row->product_name]))->assertOk();
+        $variant = collect($page->json('data'))->pluck('variants')->flatten(1)->firstWhere('variant_id', $row->variant_id);
+        $this->assertNotNull($variant);
+        $this->assertSame(0, $variant['stock']);
         $this->getJson('/tim-kiem')->assertJsonPath('total', (int) DB::scalar(
             "SELECT COUNT(DISTINCT p.id) FROM products p JOIN shops s ON s.id=p.shop_id JOIN users u ON u.id=s.owner_id JOIN product_variants v ON v.product_id=p.id WHERE s.status='da_duyet' AND NOT s.is_suspended AND u.locked_at IS NULL AND p.discontinued_at IS NULL AND v.discontinued_at IS NULL"
         ));
+    }
+
+    public function test_stopwords_are_required_prefixes_even_without_indexed_terms(): void
+    {
+        $search = fn (string $q) => $this->getJson('/tim-kiem?'.http_build_query(['q' => $q]))->assertOk();
+        $search('Sổ tay bìa da Mộc An ST0017')->assertJsonPath('total', 1)->assertJsonPath('data.0.product_id', 17);
+        $search('AT0011')->assertJsonPath('total', 1);
+        $search('An AT0011')->assertJsonPath('total', 0);
+        $expected = DB::table('v_sellable_products')->where('product_name', 'like', '% An%')->distinct()->count('product_id');
+        $this->assertGreaterThan(0, $expected);
+        $search('An')->assertJsonPath('total', $expected);
+        $search('!!!')->assertJsonPath('total', 0);
     }
 
     public function test_bad_filters_rejected(): void
@@ -101,11 +116,15 @@ class CatalogRevenueTest extends TestCase
     {
         $options = DB::table('product_attributes as a')
             ->join('variant_attribute_values as v', 'v.attribute_id', '=', 'a.id')
-            ->join('v_sellable_products as s', 's.variant_id', '=', 'v.variant_id')
+            ->join('v_sellable_products as s', fn ($join) => $join
+                ->on('s.variant_id', '=', 'v.variant_id')
+                ->on('s.product_id', '=', 'v.product_id'))
             ->where('a.name', 'Màu sắc')->distinct()->orderBy('v.value')->limit(2)->pluck('v.value');
         $this->assertCount(2, $options);
         $ids = DB::table('v_sellable_products as s')
-            ->join('variant_attribute_values as v', 's.variant_id', '=', 'v.variant_id')
+            ->join('variant_attribute_values as v', fn ($join) => $join
+                ->on('s.variant_id', '=', 'v.variant_id')
+                ->on('s.product_id', '=', 'v.product_id'))
             ->join('product_attributes as a', 'v.attribute_id', '=', 'a.id')
             ->where('a.name', 'Màu sắc')->whereIn('v.value', $options)->distinct()->count('s.product_id');
         $this->getJson('/tim-kiem?'.http_build_query(['filters' => ['Màu sắc' => $options->all()]]))
