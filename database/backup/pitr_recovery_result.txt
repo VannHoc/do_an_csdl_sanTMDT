@@ -1,0 +1,102 @@
+================================================================================
+DT05 - GĐ5 THỰC HÀNH DIỄN TẬP XÓA NHẦM VÀ PHỤC HỒI (MYSQLDUMP + BINLOG PITR)
+Thời gian bắt đầu: 2026-12-17 01:18:18 +07:00
+================================================================================
+
+--- BƯỚC 1: KIỂM TRA TRẠNG THÁI BINLOG & HIỆN TRẠNG DỮ LIỆU GỐC (T0) ---
+Variable_name	Value
+binlog_format	ROW
+binlog_row_image	FULL
+log_bin	ON
+log_bin_trust_function_creators	ON
+Số bản ghi ban đầu tại T0:
+users_cnt	products_cnt	orders_cnt	sub_orders_cnt	order_items_cnt	reviews_cnt	coupons_cnt
+3000	3000	15000	35000	105000	37200	30
+
+--- BƯỚC 2: CHẠY FULL BACKUP BẰNG TÀI KHOẢN dt05_backup ---
+File backup: C:\Users\ASUS\Downloads\do_an_csdl_sanTMDT\database\backup\dumps\dt05_full_20261217_011819.sql
+Kích thước: 21690584 bytes
+SHA-256: 234738705D74372E60FD6B7D7CF9C1F7EE0407394FF07B79F81633A862366896
+Tọa độ binlog sau --flush-logs: file=binlog.000006, start_pos=158
+
+--- BƯỚC 3: PHÁT SINH GIAO DỊCH HỢP LỆ SAU FULL BACKUP (T1) ---
+Đã tạo mã giảm giá mới 'PITR_DEMO_2026' lúc T1 (sau full backup):
+id	code	value	expires_at
+32	PITR_DEMO_2026	50000	2027-12-31 23:59:59
+Trạng thái binlog ngay sau giao dịch hợp lệ T1 (trước sự cố):
+File	Position	Binlog_Do_DB	Binlog_Ignore_DB	Executed_Gtid_Set
+binlog.000006	518
+Mốc an toàn ghi nhận (ngay trước sự cố T2): file=binlog.000006, pos=518
+
+--- BƯỚC 4: MÔ PHỎNG SỰ CỐ XÓA NHẦM DỮ LIỆU (T2) ---
+Kịch bản: Quản trị viên/dev thao tác nhầm xóa toàn bộ bảng reviews (thiếu điều kiện WHERE) và xóa nhầm mã PITR_DEMO_2026 vừa tạo!
+Hiện trạng dữ liệu NGAY SAU SỰ CỐ XÓA NHẦM (T2):
+users_cnt	products_cnt	orders_cnt	sub_orders_cnt	order_items_cnt	reviews_cnt	coupons_cnt
+3000	3000	15000	35000	105000	0	30
+pitr_coupon_exists
+0
+
+--- BƯỚC 5: SOI BINLOG BẰNG mysqlbinlog ĐỂ XÁC ĐỊNH VỊ TRÍ TRƯỚC LỆNH XÓA NHẦM ---
+    # at 127
+    #261217  1:18:19 server id 1  end_log_pos 127 CRC32 0xeee1aa91 	Start: binlog v 4, server v 8.4.13 created 261217  1:18:19
+    # at 158
+    #261217  1:18:20 server id 1  end_log_pos 237 CRC32 0xf7e87b96 	Anonymous_GTID	last_committed=0	sequence_number=1	rbr_only=yes	original_committed_timestamp=1797445100513655	immediate_commit_timestamp=1797445100513655	transaction_length=360
+    # at 237
+    #261217  1:18:20 server id 1  end_log_pos 322 CRC32 0x20b92671 	Query	thread_id=1270	exec_time=0	error_code=0
+    BEGIN
+    # at 322
+    #261217  1:18:20 server id 1  end_log_pos 395 CRC32 0x89a9437b 	Table_map: `dt05`.`coupons` mapped to number 513
+    # at 395
+    #261217  1:18:20 server id 1  end_log_pos 487 CRC32 0xd552df05 	Write_rows: table id 513 flags: STMT_END_F
+    ### INSERT INTO `dt05`.`coupons`
+    # at 487
+    #261217  1:18:20 server id 1  end_log_pos 518 CRC32 0xb7c1e393 	Xid = 186740
+    COMMIT/*!*/;
+    # at 518
+    #261217  1:18:21 server id 1  end_log_pos 598 CRC32 0xfbb79383 	Anonymous_GTID	last_committed=1	sequence_number=2	rbr_only=yes	original_committed_timestamp=1797445101187602	immediate_commit_timestamp=1797445101187602	transaction_length=2733740
+    # at 598
+    #261217  1:18:21 server id 1  end_log_pos 673 CRC32 0x9671a3c9 	Query	thread_id=1273	exec_time=0	error_code=0
+    BEGIN
+    # at 673
+    #261217  1:18:21 server id 1  end_log_pos 737 CRC32 0x8d42908f 	Table_map: `dt05`.`reviews` mapped to number 525
+    # at 737
+    #261217  1:18:21 server id 1  end_log_pos 8948 CRC32 0xaace1c2b 	Delete_rows: table id 525
+    # at 8948
+    #261217  1:18:21 server id 1  end_log_pos 17147 CRC32 0xb75da59b 	Delete_rows: table id 525
+    # at 17147
+    #261217  1:18:21 server id 1  end_log_pos 25336 CRC32 0xeddd8054 	Delete_rows: table id 525
+    # at 25336
+    #261217  1:18:21 server id 1  end_log_pos 33550 CRC32 0x7d577dfd 	Delete_rows: table id 525
+    # at 33550
+    #261217  1:18:21 server id 1  end_log_pos 41749 CRC32 0xda655b06 	Delete_rows: table id 525
+    # at 41749
+    #261217  1:18:21 server id 1  end_log_pos 49940 CRC32 0x4e4faef1 	Delete_rows: table id 525
+    # at 49940
+    #261217  1:18:21 server id 1  end_log_pos 58153 CRC32 0x0ff15d4c 	Delete_rows: table id 525
+    # at 58153
+    #261217  1:18:21 server id 1  end_log_pos 66352 CRC32 0x4289114c 	Delete_rows: table id 525
+    # at 66352
+    #261217  1:18:21 server id 1  end_log_pos 74553 CRC32 0xd9204b15 	Delete_rows: table id 525
+    # at 74553
+    #261217  1:18:21 server id 1  end_log_pos 82742 CRC32 0x7f872e8b 	Delete_rows: table id 525
+    # at 82742
+    #261217  1:18:21 server id 1  end_log_pos 90951 CRC32 0x4e449bc3 	Delete_rows: table id 525
+    # at 90951
+=> Xác định mốc dừng phục hồi (StopPosition) ngay trước giao dịch xóa nhầm đầu tiên: 518 (file binlog.000006)
+
+--- BƯỚC 6: PHỤC HỒI POINT-IN-TIME (FULL DUMP T0 + BINLOG ĐẾN POS=518) ---
+Đã hoàn tất nạp full dump và replay binlog từ pos=158 đến pos=518.
+
+--- BƯỚC 7: ĐỐI CHIẾU DỮ LIỆU SAU PHỤC HỒI ---
+Số bản ghi toàn sàn sau phục hồi (reviews phải quay lại đầy đủ như T0, coupons = T0 + 1):
+users_cnt	products_cnt	orders_cnt	sub_orders_cnt	order_items_cnt	reviews_cnt	coupons_cnt
+3000	3000	15000	35000	105000	37200	31
+Kiểm tra dữ liệu phát sinh sau full backup (T1) được binlog cứu lại:
+id	code	value	expires_at
+32	PITR_DEMO_2026	50000	2027-12-31 23:59:59
+Đã dọn bản ghi minh họa 'PITR_DEMO_2026' để đưa CSDL về trạng thái sạch ban đầu.
+
+================================================================================
+KẾT LUẬN: PHỤC HỒI THÀNH CÔNG DỮ LIỆU GỐC (T0) + GIAO DỊCH SAU BACKUP (T1), LOẠI BỎ HOÀN TOÀN LỆNH XÓA NHẦM (T2).
+Thời gian kết thúc: 2026-12-17 01:18:35 +07:00
+================================================================================

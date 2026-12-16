@@ -2,6 +2,7 @@
 .DS_Store
 .env
 .mysql-root.env
+.security.env
 .env.backup
 .env.production
 .phpactor.json

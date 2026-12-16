@@ -1,0 +1,222 @@
+================================================================================
+DT05 - GĐ5 KIỂM CHỨNG PHÂN QUYỀN & BẢO MẬT CSDL (MYSQL 8.4.13)
+Thời gian chạy: 2026-12-17 01:17:10 +07:00
+================================================================================
+
+--- 1. KIỂM TRA VAI TRÒ & QUYỀN HIỆU LỰC (SHOW GRANTS) ---
+[INFO] Grants of dt05_app:
+    Grants for dt05_app@%
+    GRANT USAGE ON *.* TO `dt05_app`@`%`
+    GRANT `role_dt05_app`@`%` TO `dt05_app`@`%`
+    Grants for dt05_app@%
+    GRANT USAGE ON *.* TO `dt05_app`@`%`
+    GRANT SELECT, INSERT, UPDATE, DELETE ON `dt05`.`cache_locks` TO `dt05_app`@`%`
+    GRANT SELECT, INSERT, UPDATE, DELETE ON `dt05`.`cache` TO `dt05_app`@`%`
+    GRANT SELECT, INSERT, UPDATE, DELETE ON `dt05`.`cart_items` TO `dt05_app`@`%`
+    GRANT SELECT, INSERT, UPDATE, DELETE ON `dt05`.`categories` TO `dt05_app`@`%`
+    GRANT SELECT, INSERT, UPDATE ON `dt05`.`coupons` TO `dt05_app`@`%`
+    GRANT SELECT, INSERT, UPDATE, DELETE ON `dt05`.`failed_jobs` TO `dt05_app`@`%`
+    GRANT SELECT, INSERT, UPDATE, DELETE ON `dt05`.`job_batches` TO `dt05_app`@`%`
+    GRANT SELECT, INSERT, UPDATE, DELETE ON `dt05`.`jobs` TO `dt05_app`@`%`
+    GRANT SELECT ON `dt05`.`migrations` TO `dt05_app`@`%`
+    GRANT SELECT, INSERT ON `dt05`.`order_items` TO `dt05_app`@`%`
+    GRANT SELECT, INSERT, UPDATE ON `dt05`.`orders` TO `dt05_app`@`%`
+    GRANT SELECT, INSERT, UPDATE, DELETE ON `dt05`.`password_reset_tokens` TO `dt05_app`@`%`
+    GRANT SELECT, INSERT ON `dt05`.`payments` TO `dt05_app`@`%`
+    GRANT SELECT, INSERT, UPDATE, DELETE ON `dt05`.`product_attributes` TO `dt05_app`@`%`
+    GRANT SELECT, INSERT, UPDATE, DELETE ON `dt05`.`product_variants` TO `dt05_app`@`%`
+    GRANT SELECT, INSERT, UPDATE, DELETE ON `dt05`.`products` TO `dt05_app`@`%`
+    GRANT SELECT, INSERT ON `dt05`.`reviews` TO `dt05_app`@`%`
+    GRANT SELECT, INSERT, UPDATE, DELETE ON `dt05`.`sessions` TO `dt05_app`@`%`
+    GRANT SELECT, INSERT, UPDATE ON `dt05`.`shops` TO `dt05_app`@`%`
+    GRANT SELECT, INSERT ON `dt05`.`sub_order_status_logs` TO `dt05_app`@`%`
+    GRANT SELECT, INSERT, UPDATE ON `dt05`.`sub_orders` TO `dt05_app`@`%`
+    GRANT SELECT, INSERT, UPDATE ON `dt05`.`users` TO `dt05_app`@`%`
+    GRANT SELECT ON `dt05`.`v_public_users_safe` TO `dt05_app`@`%`
+    GRANT SELECT ON `dt05`.`v_sellable_products` TO `dt05_app`@`%`
+    GRANT SELECT ON `dt05`.`v_shop_revenue_summary` TO `dt05_app`@`%`
+    GRANT SELECT, INSERT, UPDATE, DELETE ON `dt05`.`variant_attribute_values` TO `dt05_app`@`%`
+    GRANT EXECUTE ON PROCEDURE `dt05`.`sp_cancel_sub_order` TO `dt05_app`@`%`
+    GRANT EXECUTE ON PROCEDURE `dt05`.`sp_place_order_from_cart` TO `dt05_app`@`%`
+    GRANT EXECUTE ON PROCEDURE `dt05`.`sp_reconcile_shop_revenue` TO `dt05_app`@`%`
+    GRANT EXECUTE ON FUNCTION `dt05`.`fn_calc_coupon_discount` TO `dt05_app`@`%`
+    GRANT EXECUTE ON FUNCTION `dt05`.`fn_order_aggregate_status` TO `dt05_app`@`%`
+    GRANT `role_dt05_app`@`%` TO `dt05_app`@`%`
+[INFO] Grants of dt05_migrator:
+    Grants for dt05_migrator@%
+    GRANT USAGE ON *.* TO `dt05_migrator`@`%`
+    GRANT `role_dt05_migrator`@`%` TO `dt05_migrator`@`%`
+    Grants for dt05_migrator@%
+    GRANT USAGE ON *.* TO `dt05_migrator`@`%`
+    GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, DROP, REFERENCES, INDEX, ALTER, EXECUTE, CREATE VIEW, SHOW VIEW, CREATE ROUTINE, ALTER ROUTINE, TRIGGER ON `dt05`.* TO `dt05_migrator`@`%`
+    GRANT `role_dt05_migrator`@`%` TO `dt05_migrator`@`%`
+[INFO] Grants of dt05_analyst:
+    Grants for dt05_analyst@%
+    GRANT USAGE ON *.* TO `dt05_analyst`@`%`
+    GRANT `role_dt05_analyst`@`%` TO `dt05_analyst`@`%`
+    Grants for dt05_analyst@%
+    GRANT USAGE ON *.* TO `dt05_analyst`@`%`
+    GRANT SELECT ON `dt05`.`categories` TO `dt05_analyst`@`%`
+    GRANT SELECT ON `dt05`.`coupons` TO `dt05_analyst`@`%`
+    GRANT SELECT ON `dt05`.`order_items` TO `dt05_analyst`@`%`
+    GRANT SELECT ON `dt05`.`orders` TO `dt05_analyst`@`%`
+    GRANT SELECT ON `dt05`.`payments` TO `dt05_analyst`@`%`
+    GRANT SELECT ON `dt05`.`product_attributes` TO `dt05_analyst`@`%`
+    GRANT SELECT ON `dt05`.`product_variants` TO `dt05_analyst`@`%`
+    GRANT SELECT ON `dt05`.`products` TO `dt05_analyst`@`%`
+    GRANT SELECT ON `dt05`.`reviews` TO `dt05_analyst`@`%`
+    GRANT SELECT ON `dt05`.`shops` TO `dt05_analyst`@`%`
+    GRANT SELECT ON `dt05`.`sub_order_status_logs` TO `dt05_analyst`@`%`
+    GRANT SELECT ON `dt05`.`sub_orders` TO `dt05_analyst`@`%`
+    GRANT SELECT, SHOW VIEW ON `dt05`.`v_public_users_safe` TO `dt05_analyst`@`%`
+    GRANT SELECT, SHOW VIEW ON `dt05`.`v_sellable_products` TO `dt05_analyst`@`%`
+    GRANT SELECT, SHOW VIEW ON `dt05`.`v_shop_revenue_summary` TO `dt05_analyst`@`%`
+    GRANT SELECT ON `dt05`.`variant_attribute_values` TO `dt05_analyst`@`%`
+    GRANT EXECUTE ON PROCEDURE `dt05`.`sp_reconcile_shop_revenue` TO `dt05_analyst`@`%`
+    GRANT EXECUTE ON FUNCTION `dt05`.`fn_calc_coupon_discount` TO `dt05_analyst`@`%`
+    GRANT EXECUTE ON FUNCTION `dt05`.`fn_order_aggregate_status` TO `dt05_analyst`@`%`
+    GRANT `role_dt05_analyst`@`%` TO `dt05_analyst`@`%`
+[INFO] Grants of dt05_backup:
+    Grants for dt05_backup@%
+    GRANT USAGE ON *.* TO `dt05_backup`@`%`
+    GRANT `role_dt05_backup`@`%` TO `dt05_backup`@`%`
+    Grants for dt05_backup@%
+    GRANT RELOAD, PROCESS, REPLICATION CLIENT ON *.* TO `dt05_backup`@`%`
+    GRANT BACKUP_ADMIN,SHOW_ROUTINE ON *.* TO `dt05_backup`@`%`
+    GRANT SELECT, LOCK TABLES, SHOW VIEW, EVENT, TRIGGER ON `dt05`.* TO `dt05_backup`@`%`
+    GRANT `role_dt05_backup`@`%` TO `dt05_backup`@`%`
+
+--- 2. KIỂM THỬ QUYỀN TỐI THIỂU TÀI KHOẢN APP (dt05_app) ---
+[PASS] (ALLOW) app SELECT v_sellable_products
+    sellable_count
+    8490
+[PASS] (ALLOW) app CALL sp_reconcile_shop_revenue
+    shop_id	shop_name	completed_sub_orders	total_units_sold	gross_revenue_vnd	from_date	to_date	timezone_name
+    1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	51	306	61544000	2026-01-01 00:00:00	2026-12-31 23:59:59	Asia/Ho_Chi_Minh
+    sub_order_id	order_id	shop_id	shop_name	completed_at	item_quantity	sub_order_revenue_vnd	order_platform_discount_vnd
+    30419	13037	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-12-14 19:08:18	6	777000	0
+    30868	13230	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-12-13 05:19:18	6	1170000	50000
+    27088	11610	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-12-06 02:03:18	6	1170000	30000
+    25828	11070	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-12-03 05:05:18	6	1170000	30000
+    23489	10067	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-12-03 04:20:18	6	1198000	0
+    20158	8640	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-12-02 01:52:18	6	1752000	100000
+    28348	12150	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-11-30 19:22:18	6	1170000	30000
+    20339	8717	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-11-29 19:15:18	6	777000	0
+    27718	11880	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-11-28 22:54:18	6	1752000	50000
+    29608	12690	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-11-27 14:34:18	6	1170000	100000
+    26458	11340	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-11-27 14:24:18	6	1752000	100000
+    19709	8447	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-11-26 03:40:18	6	1198000	0
+    23308	9990	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-11-25 18:28:18	6	1170000	100000
+    20788	8910	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-11-22 13:09:18	6	1170000	30000
+    34829	14927	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-11-22 10:57:18	6	1198000	0
+    17819	7637	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-11-21 19:01:18	6	777000	0
+    26639	11417	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-11-20 00:37:18	6	777000	0
+    21599	9257	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-11-19 01:54:18	6	777000	0
+    26009	11147	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-11-17 20:24:18	6	1198000	0
+    23938	10260	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-11-14 07:21:18	6	1752000	30000
+    24749	10607	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-11-12 08:48:18	6	1198000	0
+    21418	9180	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-11-08 03:40:18	6	1752000	50000
+    24119	10337	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-11-05 15:09:18	6	777000	0
+    32939	14117	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-11-03 13:50:18	6	777000	0
+    22048	9450	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-11-01 03:06:18	6	1170000	30000
+    19079	8177	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-10-24 04:42:18	6	777000	0
+    18268	7830	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-10-24 00:50:18	6	1170000	50000
+    28978	12420	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-10-22 20:16:18	6	1752000	30000
+    18449	7907	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-10-22 08:44:18	6	1198000	0
+    31679	13577	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-10-20 21:57:18	6	777000	0
+    25379	10877	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-10-19 02:30:18	6	777000	0
+    19528	8370	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-10-19 02:08:18	6	1170000	30000
+    32309	13847	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-10-18 17:55:18	6	1198000	0
+    31498	13500	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-10-16 09:50:18	6	1752000	30000
+    27269	11687	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-10-08 12:03:18	6	1198000	0
+    27899	11957	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-10-05 15:30:18	6	777000	0
+    22678	9720	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-10-03 12:52:18	6	1752000	30000
+    31049	13307	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-10-01 20:08:18	6	1198000	0
+    29159	12497	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-09-30 13:10:18	6	777000	0
+    28529	12227	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-09-30 02:02:18	6	1198000	0
+    29789	12767	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-09-26 19:23:18	6	1198000	0
+    20969	8987	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-09-17 17:42:18	6	1198000	0
+    33569	14387	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-09-12 18:15:18	6	1198000	0
+    22229	9527	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-09-11 07:13:18	6	1198000	0
+    17638	7560	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-09-10 06:49:18	6	1752000	30000
+    30238	12960	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-09-09 03:35:18	6	1752000	30000
+    34199	14657	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-09-05 15:04:18	6	777000	0
+    25198	10800	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-08-30 19:23:18	6	1752000	30000
+    24568	10530	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-08-27 13:00:18	6	1170000	50000
+    22859	9797	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-08-27 00:24:18	6	777000	0
+    18898	8100	1	Cß╗¡a h├áng Gia Dß╗Ñng Viß╗çt #001	2026-08-27 00:16:18	6	1752000	30000
+[PASS] (DENY) app CREATE TABLE (bi chan DDL)
+    ERROR 1142 (42000) at line 1: CREATE command denied to user 'dt05_app'@'127.0.0.1' for table '_sec_test_app'
+[PASS] (DENY) app ALTER TABLE users (bi chan DDL)
+    ERROR 1142 (42000) at line 1: ALTER command denied to user 'dt05_app'@'127.0.0.1' for table 'users'
+[PASS] (DENY) app DROP TABLE categories (bi chan DDL)
+    ERROR 1142 (42000) at line 1: DROP command denied to user 'dt05_app'@'127.0.0.1' for table 'categories'
+[PASS] (DENY) app DELETE FROM sub_order_status_logs (bi chan xoa audit log)
+    ERROR 1142 (42000) at line 1: DELETE command denied to user 'dt05_app'@'127.0.0.1' for table 'sub_order_status_logs'
+[PASS] (DENY) app UPDATE reviews (bi chan sua danh gia bat bien Q10)
+    ERROR 1142 (42000) at line 1: UPDATE command denied to user 'dt05_app'@'127.0.0.1' for table 'reviews'
+[PASS] (DENY) app DELETE FROM users (bi chan xoa cung tai khoan)
+    ERROR 1142 (42000) at line 1: DELETE command denied to user 'dt05_app'@'127.0.0.1' for table 'users'
+[PASS] (DENY) app SELECT mysql.user (bi chan doc bang he thong)
+    ERROR 1142 (42000) at line 1: SELECT command denied to user 'dt05_app'@'127.0.0.1' for table 'user'
+
+--- 3. KIỂM THỬ TÀI KHOẢN MIGRATION TÁCH BIỆT (dt05_migrator) ---
+[PASS] (ALLOW) migrator CREATE + ALTER + DROP bang tam _sec_mig_probe
+[PASS] (DENY) migrator CREATE USER (bi chan quyen quan tri he thong)
+    ERROR 1227 (42000) at line 1: Access denied; you need (at least one of) the CREATE USER privilege(s) for this operation
+[PASS] (DENY) migrator GRANT OPTION (bi chan cap quyen cho user khac)
+    ERROR 1044 (42000) at line 1: Access denied for user 'dt05_migrator'@'%' to database 'dt05'
+
+--- 4. KIỂM THỬ TÀI KHOẢN BÁO CÁO CHỈ ĐỌC (dt05_analyst) ---
+[PASS] (ALLOW) analyst SELECT v_public_users_safe (che email & password_hash)
+    id	name	masked_email	role
+    1	Quß║ún trß╗ï S├án DT05	ad***@dt05.vn	admin
+    2	─Éiß╗üu h├ánh Hß╗ç thß╗æng DT05	ad***@dt05.vn	admin
+    3	Phß║ím Hß╗»u Ng├ón	ng***@dt05.vn	user
+[PASS] (ALLOW) analyst SELECT v_shop_revenue_summary
+    shop_id	shop_name	total_revenue_vnd
+    192	X╞░ß╗ƒng Thß╗▒c Phß║⌐m Kh├┤ #192	970894000
+    102	Nh├á ph├ón phß╗æi Thß╗â Thao 365 #102	969446000
+    162	Si├¬u thß╗ï mini Thß╗â Thao 365 #162	926122000
+[PASS] (DENY) analyst SELECT users.password_hash truc tiep (bi chan)
+    ERROR 1142 (42000) at line 1: SELECT command denied to user 'dt05_analyst'@'127.0.0.1' for table 'users'
+[PASS] (DENY) analyst INSERT coupons (bi chan ghi)
+    ERROR 1142 (42000) at line 1: INSERT command denied to user 'dt05_analyst'@'127.0.0.1' for table 'coupons'
+[PASS] (DENY) analyst UPDATE products (bi chan sua)
+    ERROR 1142 (42000) at line 1: UPDATE command denied to user 'dt05_analyst'@'127.0.0.1' for table 'products'
+
+--- 5. KIỂM THỬ TÀI KHOẢN SAO LƯU (dt05_backup) ---
+[PASS] (ALLOW) backup SHOW BINARY LOG STATUS
+    File	Position	Binlog_Do_DB	Binlog_Ignore_DB	Executed_Gtid_Set
+    binlog.000005	20315814
+[PASS] (DENY) backup DELETE FROM orders (bi chan ghi/xoa)
+    ERROR 1142 (42000) at line 1: DELETE command denied to user 'dt05_backup'@'127.0.0.1' for table 'orders'
+
+--- 6. MINH HỌA REVOKE TRỰC TIẾP TRÊN TÀI KHOẢN/VAI TRÒ ---
+[PASS] (ALLOW) DBA REVOKE EXECUTE fn_calc_coupon_discount FROM role_dt05_analyst
+[PASS] (DENY) analyst goi fn_calc_coupon_discount sau REVOKE (bi chan)
+    ERROR 1370 (42000) at line 1: execute command denied to user 'dt05_analyst'@'%' for routine 'dt05.fn_calc_coupon_discount'
+[PASS] (ALLOW) DBA GRANT lai EXECUTE fn_calc_coupon_discount TO role_dt05_analyst
+[PASS] (ALLOW) analyst goi fn_calc_coupon_discount sau GRANT lai (hop le)
+    discount_vnd
+    30000
+
+--- 7. KIỂM TRA BĂM MẬT KHẨU (BCRYPT/ARGON2) & PHÂN TÁCH KẾT NỐI LARAVEL ---
+[PASS] (ALLOW) Kiem tra dinh dang password_hash trong users (bcrypt $2y$)
+    hash_prefix	total
+    $2y$12$	3000
+[PASS] Chay 'php artisan migrate:status --database=mysql_migrator' bang tai khoan tach biet dt05_migrator (khong dung root)
+    Migration name .............................................. Batch / Status  
+      0001_01_01_000000_create_users_table ............................... [1] Ran  
+      0001_01_01_000001_create_cache_table ............................... [1] Ran  
+      0001_01_01_000002_create_jobs_table ................................ [1] Ran  
+      2026_12_15_000001_create_shops_and_categories_tables ............... [1] Ran  
+      2026_12_15_000002_create_catalog_tables ............................ [1] Ran  
+      2026_12_15_000003_create_cart_and_coupons_tables ................... [1] Ran  
+      2026_12_15_000004_create_orders_and_payments_tables ................ [1] Ran  
+      2026_12_15_000005_create_reviews_and_status_logs_tables ............ [1] Ran  
+      2026_12_15_000006_create_programmability_objects ................... [1] Ran
+
+================================================================================
+TỔNG KẾT KIỂM CHỨNG BẢO MẬT: TẤT CẢ ĐẠT (0 LỖI)
+================================================================================
