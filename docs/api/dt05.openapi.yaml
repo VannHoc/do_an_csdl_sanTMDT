@@ -1,0 +1,638 @@
+openapi: 3.1.0
+info:
+  title: DT05 Seller Product API
+  version: 0.1.0
+  description: |
+    CRUD sản phẩm cho gian hàng của tài khoản đang đăng nhập. Giá VND là số nguyên.
+    Tạo sản phẩm và các biến thể ban đầu nằm trong cùng transaction.
+servers:
+  - url: /
+paths:
+  /register:
+    post:
+      summary: Đăng ký tài khoản thường
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, email, password, password_confirmation]
+              properties:
+                name: { type: string, maxLength: 255 }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                password_confirmation: { type: string }
+      responses:
+        '201': { description: Tài khoản user đã tạo và đăng nhập }
+        '422': { description: Email đã dùng hoặc dữ liệu không hợp lệ }
+  /login:
+    post:
+      summary: Đăng nhập bằng email và mật khẩu
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties: { email: { type: string, format: email }, password: { type: string } }
+      responses:
+        '200': { description: Phiên đăng nhập được tạo }
+        '403': { description: Tài khoản bị khóa }
+        '422': { description: Thông tin đăng nhập sai }
+  /logout:
+    post:
+      summary: Đăng xuất và hủy phiên hiện tại
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses: { '200': { description: Đã đăng xuất } }
+  /products:
+    get:
+      summary: Tìm kiếm sản phẩm công khai
+      description: Full-text tên sản phẩm; danh mục cha gồm các cấp con; lọc khoảng giá và thuộc tính biến thể.
+      parameters:
+        - in: query
+          name: q
+          schema: { type: string, maxLength: 255 }
+        - in: query
+          name: category_id
+          schema: { type: integer, minimum: 1 }
+        - in: query
+          name: min_price
+          schema: { type: integer, minimum: 1 }
+        - in: query
+          name: max_price
+          schema: { type: integer, minimum: 1 }
+        - in: query
+          name: sort
+          schema: { type: string, enum: [price_asc, price_desc, newest] }
+        - in: query
+          name: attribute_filters
+          description: Mảng bộ lọc dạng attribute_filters[0][name]=Màu&attribute_filters[0][values][]=Đỏ
+          schema: { type: array, maxItems: 3, items: { type: object } }
+      responses: { '200': { description: Danh sách sản phẩm được phân trang } }
+  /categories:
+    get:
+      summary: Danh sách danh mục
+      responses: { '200': { description: Danh mục và các con trực tiếp } }
+  /my-shop:
+    get:
+      summary: Xem hồ sơ gian hàng của mình
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses: { '200': { description: Hồ sơ hoặc null }, '401': { description: Chưa đăng nhập } }
+    post:
+      summary: Nộp hoặc gửi lại hồ sơ đăng ký gian hàng
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, description, address, phone]
+              properties:
+                name: { type: string, maxLength: 255 }
+                description: { type: string }
+                address: { type: string, maxLength: 500 }
+                phone: { type: string, pattern: '^[0-9]{10,11}$' }
+      responses: { '201': { description: Hồ sơ chờ duyệt }, '409': { description: Đã có gian hàng được duyệt } }
+  /admin/shops:
+    get:
+      summary: Danh sách gian hàng để duyệt
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses: { '200': { description: Danh sách phân trang }, '403': { description: Không phải admin } }
+  /admin/shops/{shop}/review:
+    patch:
+      summary: Duyệt hoặc từ chối gian hàng
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      parameters: [{ in: path, name: shop, required: true, schema: { type: integer } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [status], properties: { status: { type: string, enum: [da_duyet, tu_choi] } } }
+      responses: { '200': { description: Trạng thái gian hàng đã đổi }, '403': { description: Không phải admin } }
+  /admin/shops/{shop}/suspension:
+    patch:
+      summary: Tạm khóa hoặc mở bán lại gian hàng
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      parameters: [{ in: path, name: shop, required: true, schema: { type: integer } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [is_suspended], properties: { is_suspended: { type: boolean } } }
+      responses: { '200': { description: Trạng thái tạm khóa đã đổi } }
+  /admin/categories:
+    get:
+      summary: Danh sách danh mục quản trị
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses: { '200': { description: Danh mục } }
+    post:
+      summary: Tạo danh mục tối đa 4 cấp
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [name], properties: { name: { type: string, maxLength: 255 }, parent_id: { type: [integer, 'null'] } } }
+      responses: { '201': { description: Danh mục đã tạo }, '422': { description: Trùng tên hoặc vượt giới hạn cấp } }
+  /admin/categories/{category}:
+    put:
+      summary: Sửa tên hoặc vị trí danh mục
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      parameters: [{ in: path, name: category, required: true, schema: { type: integer } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [name], properties: { name: { type: string, maxLength: 255 }, parent_id: { type: [integer, 'null'] } } }
+      responses: { '200': { description: Danh mục đã cập nhật }, '422': { description: Trùng tên, vòng lặp hoặc quá 4 cấp } }
+    delete:
+      summary: Xóa danh mục rỗng
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      parameters: [{ in: path, name: category, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Danh mục đã xóa }, '409': { description: Còn sản phẩm hoặc danh mục con } }
+  /admin/coupons:
+    get:
+      summary: Danh sách mã giảm giá
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses: { '200': { description: Mã giảm giá phân trang } }
+    post:
+      summary: Tạo mã giảm giá toàn sàn
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CouponInput' }
+      responses: { '201': { description: Mã đã tạo }, '422': { description: Dữ liệu sai hoặc code trùng } }
+  /admin/coupons/{coupon}:
+    put:
+      summary: Sửa thông tin mã giảm giá
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      parameters: [{ in: path, name: coupon, required: true, schema: { type: integer } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CouponInput' }
+      responses: { '200': { description: Mã đã cập nhật }, '422': { description: Dữ liệu sai } }
+  /admin/coupons/{coupon}/active:
+    patch:
+      summary: Bật/tắt mã giảm giá
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      parameters: [{ in: path, name: coupon, required: true, schema: { type: integer } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [is_active], properties: { is_active: { type: boolean } } }
+      responses: { '200': { description: Trạng thái mã đã đổi } }
+  /admin/users:
+    get:
+      summary: Danh sách tài khoản
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses: { '200': { description: Tài khoản phân trang, không gồm mật khẩu } }
+  /admin/users/{user}/lock:
+    patch:
+      summary: Khóa tài khoản thường
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      parameters: [{ in: path, name: user, required: true, schema: { type: integer } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [reason], properties: { reason: { type: string, minLength: 1, maxLength: 500 } } }
+      responses: { '200': { description: Tài khoản đã khóa }, '403': { description: Không thể khóa admin hoặc chính mình } }
+  /admin/users/{user}/unlock:
+    patch:
+      summary: Mở khóa tài khoản thường
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      parameters: [{ in: path, name: user, required: true, schema: { type: integer } }]
+      responses: { '200': { description: Tài khoản đã mở khóa } }
+  /seller/products:
+    get:
+      summary: Liệt kê sản phẩm của gian hàng hiện tại
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses:
+        '200': { description: Danh sách phân trang }
+        '401': { description: Chưa đăng nhập }
+        '403': { description: Tài khoản/gian hàng không đủ điều kiện }
+    post:
+      summary: Tạo sản phẩm cùng ít nhất một biến thể
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductCreate'
+      responses:
+        '201': { description: Sản phẩm cùng biến thể đã tạo }
+        '401': { description: Chưa đăng nhập }
+        '403': { description: Gian hàng chưa được duyệt hoặc tài khoản bị khóa }
+        '422': { description: Dữ liệu không hợp lệ, ví dụ SKU trùng trong gian hàng }
+  /seller/products/{product}:
+    parameters:
+      - in: path
+        name: product
+        required: true
+        schema: { type: integer, minimum: 1 }
+    get:
+      summary: Xem sản phẩm thuộc gian hàng hiện tại
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses:
+        '200': { description: Sản phẩm và biến thể }
+        '404': { description: Không tìm thấy sản phẩm trong gian hàng hiện tại }
+    put:
+      summary: Cập nhật thông tin sản phẩm
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductUpdate' }
+      responses:
+        '200': { description: Sản phẩm đã cập nhật }
+        '404': { description: Không tìm thấy sản phẩm trong gian hàng hiện tại }
+        '422': { description: Dữ liệu không hợp lệ }
+    delete:
+      summary: Ngừng bán mềm sản phẩm
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses:
+        '200': { description: Sản phẩm đã ngừng bán }
+        '404': { description: Không tìm thấy sản phẩm trong gian hàng hiện tại }
+  /seller/products/{product}/classification:
+    put:
+      summary: Cập nhật thuộc tính phân loại và giá trị trên các biến thể
+      description: Tối đa ba thuộc tính. Sau khi có đơn, chỉ dữ liệu không đổi được chấp nhận.
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      parameters:
+        - in: path
+          name: product
+          required: true
+          schema: { type: integer, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [attributes, variants]
+              properties:
+                attributes: { type: array, maxItems: 3, items: { type: string, maxLength: 50 } }
+                variants:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: object
+                    required: [variant_id, values]
+                    properties:
+                      variant_id: { type: integer, minimum: 1 }
+                      values: { type: object, additionalProperties: { type: string, maxLength: 100 } }
+      responses:
+        '200': { description: Thuộc tính và giá trị đã cập nhật }
+        '409': { description: Sản phẩm có đơn và dữ liệu phân loại đã đổi }
+        '422': { description: Thiếu giá trị, trùng tổ hợp hoặc sai biến thể }
+  /seller/products/{product}/variants/{variant}/stock:
+    patch:
+      summary: Điều chỉnh tồn kho theo lượng tăng/giảm
+      description: Khóa dòng biến thể trong transaction; delta âm làm giảm kho, dương làm tăng kho.
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      parameters:
+        - in: path
+          name: product
+          required: true
+          schema: { type: integer, minimum: 1 }
+        - in: path
+          name: variant
+          required: true
+          schema: { type: integer, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [delta]
+              properties:
+                delta: { type: integer, minimum: -2147483647, maximum: 2147483647, not: { const: 0 } }
+      responses:
+        '200': { description: Biến thể sau điều chỉnh }
+        '404': { description: Không tìm thấy biến thể thuộc sản phẩm/gian hàng hiện tại }
+        '422': { description: Tồn kho mới âm hoặc dữ liệu sai }
+  /seller/products/{product}/variants:
+    post:
+      summary: Thêm biến thể cho sản phẩm của gian hàng hiện tại
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      parameters:
+        - in: path
+          name: product
+          required: true
+          schema: { type: integer, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VariantInput' }
+      responses:
+        '201': { description: Biến thể đã tạo }
+        '404': { description: Không tìm thấy sản phẩm trong gian hàng hiện tại }
+        '422': { description: SKU trùng hoặc dữ liệu sai }
+  /seller/products/{product}/variants/{variant}:
+    parameters:
+      - in: path
+        name: product
+        required: true
+        schema: { type: integer, minimum: 1 }
+      - in: path
+        name: variant
+        required: true
+        schema: { type: integer, minimum: 1 }
+    put:
+      summary: Cập nhật SKU, tên và giá biến thể
+      description: Tồn kho chỉ đổi qua endpoint điều chỉnh tồn kho.
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VariantInput' }
+      responses:
+        '200': { description: Biến thể đã cập nhật }
+        '404': { description: Biến thể không thuộc sản phẩm/gian hàng hiện tại }
+        '422': { description: SKU trùng hoặc dữ liệu sai }
+    delete:
+      summary: Ngừng bán mềm biến thể
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses:
+        '200': { description: Biến thể đã ngừng bán }
+        '404': { description: Biến thể không thuộc sản phẩm/gian hàng hiện tại }
+  /cart/items:
+    get:
+      summary: Xem giỏ hàng hiện tại
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses:
+        '200': { description: Các dòng giỏ kèm giá và tồn kho hiện tại }
+        '401': { description: Chưa đăng nhập }
+    post:
+      summary: Thêm số lượng của một biến thể vào giỏ
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [variant_id, quantity]
+              properties:
+                variant_id: { type: integer, minimum: 1 }
+                quantity: { type: integer, minimum: 1, maximum: 999 }
+      responses:
+        '201': { description: Dòng giỏ đã thêm/cập nhật }
+        '422': { description: Sản phẩm không bán được, tự mua, hết kho hoặc vượt giới hạn }
+  /cart/items/{variant}:
+    parameters:
+      - in: path
+        name: variant
+        required: true
+        schema: { type: integer, minimum: 1 }
+    put:
+      summary: Đặt số lượng dòng giỏ
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [quantity]
+              properties: { quantity: { type: integer, minimum: 1, maximum: 999 } }
+      responses:
+        '200': { description: Dòng giỏ đã cập nhật }
+        '404': { description: Không tìm thấy dòng giỏ }
+        '422': { description: Sản phẩm không bán được hoặc vượt tồn kho }
+    delete:
+      summary: Xóa dòng giỏ
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses:
+        '200': { description: Dòng giỏ đã xóa }
+        '404': { description: Không tìm thấy dòng giỏ }
+  /orders:
+    get:
+      summary: Danh sách đơn tổng của người mua đang đăng nhập
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses: { '200': { description: Đơn và các đơn con phân trang } }
+    post:
+      summary: Đặt toàn bộ giỏ qua stored procedure
+      description: sp_place_order_from_cart tự mở và commit/rollback transaction.
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [receiver_name, receiver_phone, receiver_address, expected_prices]
+              properties:
+                coupon_code: { type: [string, 'null'], maxLength: 50 }
+                receiver_name: { type: string, maxLength: 255 }
+                receiver_phone: { type: string, pattern: '^[0-9]{10,11}$' }
+                receiver_address: { type: string, maxLength: 500 }
+                expected_prices:
+                  type: array
+                  minItems: 1
+                  description: Giá người mua vừa xem trong giỏ; stored procedure khóa biến thể và từ chối nếu giá đã đổi.
+                  items:
+                    type: object
+                    required: [variant_id, price]
+                    properties:
+                      variant_id: { type: integer, minimum: 1 }
+                      price: { type: integer, minimum: 1 }
+      responses:
+        '201': { description: Đơn tổng và các đơn con đã tạo }
+        '422': { description: Giỏ trống, dữ liệu sai, hết kho hoặc mã không hợp lệ }
+  /seller/orders:
+    get:
+      summary: Danh sách đơn con thuộc gian hàng của seller
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      responses: { '200': { description: Đơn con phân trang }, '403': { description: Tài khoản chưa có gian hàng } }
+  /orders/{order}/payment:
+    post:
+      summary: Ghi kết quả thanh toán giả lập cho toàn lần đặt
+      description: Thành công chuyển các đơn con sang cho_xu_ly; thất bại hoàn kho và lượt mã trong cùng transaction. Kết quả chỉ ghi một lần.
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      parameters:
+        - in: path
+          name: order
+          required: true
+          schema: { type: integer, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [result], properties: { result: { type: string, enum: [thanh_cong, that_bai] } } }
+      responses:
+        '200': { description: Kết quả thanh toán đã ghi hoặc kết quả trước đó khi gọi lặp }
+        '404': { description: Đơn không thuộc người mua }
+        '422': { description: Đơn không ở trạng thái chờ thanh toán }
+  /orders/sub-orders/{subOrder}:
+    delete:
+      summary: Hủy đơn con do người mua sở hữu
+      description: sp_cancel_sub_order tự kiểm tra quyền/trạng thái và hoàn kho/mã trong transaction.
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      parameters:
+        - in: path
+          name: subOrder
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200': { description: Đơn con đã hủy }
+        '404': { description: Không tìm thấy đơn con thuộc người mua }
+        '422': { description: Đơn con đã giao/đã nhận/đã hủy }
+  /orders/sub-orders/{subOrder}/ship:
+    patch:
+      summary: Người bán bàn giao đơn đã thanh toán
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      parameters:
+        - in: path
+          name: subOrder
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200': { description: Đơn con chuyển sang dang_giao }
+        '404': { description: Không tìm thấy đơn thuộc gian hàng hiện tại }
+        '422': { description: Trạng thái đơn không cho phép bàn giao }
+  /orders/sub-orders/{subOrder}/received:
+    patch:
+      summary: Người mua xác nhận đã nhận hàng
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      parameters:
+        - in: path
+          name: subOrder
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200': { description: Đơn con chuyển sang da_nhan }
+        '404': { description: Không tìm thấy đơn thuộc người mua }
+        '422': { description: Trạng thái đơn không cho phép xác nhận }
+  /order-items/{orderItem}/reviews:
+    post:
+      summary: Đánh giá một dòng hàng đã nhận
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      parameters:
+        - in: path
+          name: orderItem
+          required: true
+          schema: { type: integer, minimum: 1 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [rating]
+              properties:
+                rating: { type: integer, minimum: 1, maximum: 5 }
+                comment: { type: [string, 'null'], maxLength: 500 }
+      responses:
+        '201': { description: Đánh giá đã tạo }
+        '404': { description: Không tìm thấy dòng hàng thuộc người mua }
+        '409': { description: Dòng hàng đã được đánh giá }
+        '422': { description: Dòng hàng chưa nhận hoặc dữ liệu sai }
+  /revenue:
+    get:
+      summary: Xem doanh thu đã hoàn thành trong khoảng ngày
+      description: Người bán chỉ xem shop của mình; quản trị được xem toàn sàn hoặc truyền shop_id. Tính đơn giá chốt nhân số lượng theo ngày hoàn thành, múi giờ Asia/Ho_Chi_Minh.
+      security: [{ sessionCookie: [], csrfToken: [] }]
+      parameters:
+        - in: query
+          name: from
+          required: true
+          schema: { type: string, format: date }
+        - in: query
+          name: to
+          required: true
+          schema: { type: string, format: date }
+        - in: query
+          name: shop_id
+          schema: { type: integer, minimum: 1 }
+      responses:
+        '200': { description: Tổng doanh thu gộp và tổng theo gian hàng }
+        '403': { description: Tài khoản không có quyền xem phạm vi yêu cầu }
+        '422': { description: Khoảng ngày không hợp lệ }
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: laravel_session
+    csrfToken:
+      type: apiKey
+      in: header
+      name: X-CSRF-TOKEN
+  schemas:
+    ProductCreate:
+      type: object
+      required: [category_id, name, variants]
+      properties:
+        category_id: { type: integer, minimum: 1 }
+        name: { type: string, maxLength: 255 }
+        description: { type: [string, 'null'] }
+        specs:
+          type: [object, 'null']
+          maxProperties: 20
+          additionalProperties: { type: string, maxLength: 255 }
+        attributes:
+          type: array
+          maxItems: 3
+          items: { type: string, maxLength: 50 }
+        variants:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [sku, name, price, stock]
+            properties:
+              sku: { type: string, maxLength: 100 }
+              name: { type: string, maxLength: 255 }
+              price: { type: integer, minimum: 1 }
+              stock: { type: integer, minimum: 0, maximum: 2147483647 }
+              attributes:
+                type: object
+                description: Mỗi biến thể phải có đúng một giá trị cho mỗi thuộc tính khai báo ở cấp sản phẩm.
+                additionalProperties: { type: string, maxLength: 100 }
+    ProductUpdate:
+      type: object
+      required: [category_id, name]
+      properties:
+        category_id: { type: integer, minimum: 1 }
+        name: { type: string, maxLength: 255 }
+        description: { type: [string, 'null'] }
+        specs:
+          type: [object, 'null']
+          maxProperties: 20
+          additionalProperties: { type: string, maxLength: 255 }
+    VariantInput:
+      type: object
+      required: [sku, name, price]
+      properties:
+        sku: { type: string, maxLength: 100 }
+        name: { type: string, maxLength: 255 }
+        price: { type: integer, minimum: 1 }
+        stock: { type: integer, minimum: 0, maximum: 2147483647 }
+        attributes:
+          type: object
+          additionalProperties: { type: string, maxLength: 100 }
+    CouponInput:
+      type: object
+      required: [code, type, value, min_order_amount, usage_limit, expires_at]
+      properties:
+        code: { type: string, maxLength: 50 }
+        type: { type: string, enum: [tien_co_dinh, phan_tram] }
+        value: { type: integer, minimum: 1 }
+        max_discount: { type: [integer, 'null'], minimum: 1 }
+        min_order_amount: { type: integer, minimum: 0 }
+        usage_limit: { type: integer, minimum: 1 }
+        expires_at: { type: string, format: date-time, description: Local Asia/Ho_Chi_Minh time as Y-m-d H:i:s }

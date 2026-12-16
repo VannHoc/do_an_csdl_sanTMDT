@@ -1,6 +1,6 @@
 # Đồ án CSDL DT05 — sàn thương mại điện tử nhiều người bán
 
-Scaffold Laravel cho đồ án. **GĐ0 và bản gốc [đặc tả GĐ1](docs/requirements.md) đã được duyệt ngày 2026-12-13**; ngày **2026-12-15**, nhóm duyệt bổ sung GĐ1 (16 use case, BR01–BR12, Q01–Q13, cây danh mục tối đa 4 cấp), duyệt **[GĐ2 — Thiết kế ERD và chuẩn hóa](docs/erd/design.md)**, hoàn thành và nghiệm thu **GĐ3 (chốt mốc M2)**: migration 15 bảng, seeder tiếng Việt (`15.000` đơn tổng, `35.000` đơn con, `105.000` dòng hàng, `104.750` nhật ký trạng thái) và [từ điển dữ liệu](docs/data-dictionary.md), đồng thời **hoàn thành GĐ4**: 3 view (`v_public_users_safe`, `v_sellable_products`, `v_shop_revenue_summary`), 2 function (`fn_calc_coupon_discount`, `fn_order_aggregate_status`), 3 trigger (`trg_cart_items_bi_br11`, `trg_reviews_bi_br09`, `trg_sub_orders_au_audit`), 3 procedure (`sp_place_order_from_cart`, `sp_cancel_sub_order`, `sp_reconcile_shop_revenue`), migration [`2026_12_15_000006_create_programmability_objects.php`](database/migrations/2026_12_15_000006_create_programmability_objects.php) và 22 truy vấn trong [`database/queries.sql`](database/queries.sql). Theo [kế hoạch thực hiện](docs/plan.md), dự án **dừng sau GĐ4 để rà soát, commit PR và chờ duyệt**, chưa bắt đầu GĐ5 (phân quyền và sao lưu).
+Ứng dụng Laravel cho sàn thương mại điện tử nhiều người bán theo ERD 15 bảng. GĐ0–GĐ4 đã hoàn thành; các nghiệp vụ GĐ6 đã được triển khai và đang chờ Docker smoke check cùng nhóm review. GĐ5 chưa có bàn giao. Xem [kế hoạch](docs/plan.md), [đặc tả](docs/requirements.md), [OpenAPI](docs/api/dt05.openapi.yaml) và [hướng dẫn chạy/test GĐ6](docs/gd6-testing.md).
 
 ## Công nghệ và phiên bản
 
@@ -16,18 +16,17 @@ Scaffold Laravel cho đồ án. **GĐ0 và bản gốc [đặc tả GĐ1](docs/r
 
 Cần Docker Engine/Desktop có Docker Compose CLI `5.8.1` và Windows PowerShell `5.1` trở lên. Không cần cài PHP, Composer hoặc MySQL trực tiếp lên máy.
 
-## Khởi chạy máy sạch
+## Khởi chạy local trên Windows
 
-Chạy từ thư mục repo:
+Mở PowerShell tại thư mục repo và chạy:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1
-docker compose up --build
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\run-local.ps1
 ```
 
-Script tạo `.env` và `.mysql-root.env` với mật khẩu ngẫu nhiên chỉ dùng cục bộ; cả hai file đều được Git bỏ qua. Chỉ chạy script một lần; nếu file đã tồn tại thì script dừng để giữ nguyên thông tin xác thực. Script đọc UTF-8 để bảo toàn tiếng Việt trên Windows PowerShell 5.1. Mật khẩu root chỉ được cấu hình qua `env_file` của service MySQL; app kết nối bằng tài khoản `dt05_app` trong database `dt05`. Compose đợi MySQL thực hiện được truy vấn bằng tài khoản app qua TCP, sau đó cài dependency từ `composer.lock`, tạo `APP_KEY`, chạy migration Laravel có sẵn và khởi động ứng dụng.
+Script kiểm tra Docker Engine, tự tạo `.env` và `.mysql-root.env` nếu chưa có, build và chạy app cùng MySQL, đợi trạng thái healthy rồi hỏi trước khi nạp dữ liệu mẫu. Seed đặt lại các bảng nghiệp vụ trong volume local. Hai file môi trường được Git bỏ qua; không chia sẻ chúng. MySQL root password chỉ được cấu hình cho service database; app kết nối bằng tài khoản `dt05_app`.
 
-Đợi log `Server running on [http://0.0.0.0:8000]` rồi mở <http://localhost:8000>. Trạng thái `Up` ban đầu chưa có nghĩa app đã cài xong dependency và migration. CSDL được lưu trong Docker volume `mysql_data`. Dừng container bằng `Ctrl+C`; `docker compose down` giữ volume, còn `docker compose down -v` xóa cả dữ liệu cục bộ.
+Khi script báo hoàn tất, mở <http://localhost:8000>. CSDL được lưu trong Docker volume `mysql_data`; `docker compose down` giữ dữ liệu, còn `docker compose down -v` xóa volume local.
 
 ## Chạy nền và xác nhận GĐ0
 

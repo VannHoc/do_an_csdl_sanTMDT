@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['name', 'email', 'password_hash', 'role', 'locked_at', 'lock_reason'])]
 #[Hidden(['password_hash'])]
@@ -48,5 +50,20 @@ class User extends Authenticatable
             'locked_at' => 'datetime',
             'created_at' => 'datetime',
         ];
+    }
+
+    public function shop(): HasOne
+    {
+        return $this->hasOne(Shop::class, 'owner_id');
+    }
+
+    public function cartItems(): HasMany
+    {
+        return $this->hasMany(CartItem::class, 'user_id');
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class, 'buyer_id');
     }
 }

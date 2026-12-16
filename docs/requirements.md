@@ -62,7 +62,7 @@ Quy định nhập liệu theo Q01, Q04, Q10, Q12, Q13:
 | BR05 | Số lượng đặt không vượt tồn kho lúc đặt. | UC04, UC10 |
 | BR06 | Đơn nhiều người bán được tách mỗi người bán một đơn con. | UC04, UC11, UC12 |
 | BR07 | Đơn giữ giá tại thời điểm đặt. | UC04, UC05, UC09, UC12 |
-| BR08 | Chỉ hủy đơn con chưa giao vận chuyển; hủy thì hoàn tồn kho. | UC05, UC06, UC11 |
+| BR08 | Chỉ hủy đơn con chưa bàn giao vận chuyển; hủy thì hoàn tồn kho. Theo quyết định bổ sung ngày 2026-12-16, người mua chỉ chủ động hủy sau khi thanh toán thành công (`cho_xu_ly`); `cho_thanh_toan` chỉ bị hệ thống hủy khi thanh toán thất bại. | UC05, UC06, UC11 |
 | BR09 | Chỉ người đã nhận hàng được đánh giá, mỗi dòng hàng một lần. | UC07, UC11 |
 | BR10 | Mã giảm giá phải còn hạn, đủ giá trị tối thiểu, còn lượt. | UC04, UC15 |
 | BR11 | Người bán không mua hàng của chính mình. | UC03, UC04 |
@@ -168,13 +168,13 @@ Q01 cụ thể hóa BR11: chủ gian hàng phải khác người mua. Q02 bổ s
 
 - **Tác nhân:** Chỉ người mua sở hữu đơn được chủ động hủy; người bán/quản trị không hủy thay.
 - **Mục tiêu:** Hủy trọn đơn con chưa giao, hoàn đúng kho.
-- **Tiền điều kiện:** Phiên hợp lệ; đơn con `cho_thanh_toan` hoặc `cho_xu_ly`; không hủy lẻ dòng.
+- **Tiền điều kiện:** Phiên hợp lệ; đơn con đã thanh toán và đang `cho_xu_ly`; không hủy đơn còn `cho_thanh_toan`, không hủy lẻ dòng.
 - **Luồng chính:**
   1. Người mua chọn đơn con và xác nhận hủy toàn bộ phần hàng đó.
   2. Trong transaction/khóa dòng, kiểm tra sở hữu và đọc lại điều kiện hủy.
   3. Chuyển `da_huy`, hoàn kho; nếu đã thanh toán thì ghi đã hoàn tiền giả lập cho phần hủy.
   4. Giữ nguyên đơn con khác, cập nhật trạng thái tổng hợp. Hủy một phần không hoàn lượt mã; nếu tất cả đơn con đã hủy trước giao thì hoàn lượt một lần.
-- **Luồng lỗi:** `dang_giao`/`da_nhan`: từ chối. Đã hủy: không hoàn kho/tiền/lượt lần hai. Sai sở hữu/tác nhân: từ chối. Hủy cạnh tranh bàn giao: thao tác lấy khóa và cập nhật hợp lệ trước có hiệu lực, thao tác sau đọc lại rồi chặn nếu không hợp lệ. Lỗi giao dịch: rollback hủy/hoàn kho.
+- **Luồng lỗi:** `cho_thanh_toan`/`dang_giao`/`da_nhan`: từ chối yêu cầu hủy chủ động. Đã hủy: không hoàn kho/tiền/lượt lần hai. Sai sở hữu/tác nhân: từ chối. Hủy cạnh tranh bàn giao: thao tác lấy khóa và cập nhật hợp lệ trước có hiệu lực, thao tác sau đọc lại rồi chặn nếu không hợp lệ. Lỗi giao dịch: rollback hủy/hoàn kho.
 - **Hậu điều kiện:** Hủy/hoàn kho nhất quán một lần, không đổi đơn con khác. Hệ thống hủy do người mua chọn thanh toán thất bại là nhánh UC05 riêng đã duyệt.
 - **BR liên quan:** BR08. **Quyết định áp dụng:** Q04–Q08, Q11.
 
@@ -327,7 +327,7 @@ Các kịch bản là yêu cầu cho giai đoạn triển khai/kiểm thử; **c
 | AT05 | GĐ7: 100 người mua món cuối, đúng một lần thành công, kho không âm. Cập nhật kho cạnh tranh đặt/hủy không mất biến động nhờ transaction/khóa dòng/đọc sau khóa. | BR04, BR05 / Q04 / UC04, UC10 |
 | AT06 | Giỏ hai người bán tạo hai đơn con, các dòng cùng người bán gom chung. Lỗi giữa chừng rollback đơn/kho/lượt/giỏ. Hai request cùng giỏ: sau thành công giỏ rỗng, không tạo lại. | BR06 / Q04, Q06 / UC03, UC04 |
 | AT07 | Giá đổi lúc đặt: lỗi yêu cầu tải lại giỏ, không chốt giá mới âm thầm. Đổi giá sau đặt: đơn cũ/thanh toán/doanh thu giữ giá lúc đặt. | BR07 / Q04 / UC04, UC05, UC09, UC12 |
-| AT08 | Chỉ người mua hủy trọn đơn con chờ thanh toán/chờ xử lý, không hủy lẻ dòng hoặc đang giao/đã nhận. Hoàn kho một lần, đơn khác giữ nguyên; đã thanh toán ghi hoàn tiền giả lập phần hủy. Hủy/bàn giao cạnh tranh đọc lại sau khóa. | BR08 / Q05, Q07, Q08 / UC06, UC11 |
+| AT08 | Chỉ người mua hủy trọn đơn con đã thanh toán và đang chờ xử lý; không hủy trước thanh toán, hủy lẻ dòng, hoặc hủy khi đang giao/đã nhận. Hoàn kho một lần, đơn khác giữ nguyên; ghi hoàn tiền giả lập. Hủy/bàn giao cạnh tranh đọc lại sau khóa. | BR08 / Q05, Q07, Q08 / UC06, UC11 |
 | AT09 | Chỉ chủ dòng `da_nhan` đánh giá; sao 1–5 nguyên, bình luận tùy chọn ≤ 500, không hạn sau nhận; không sửa/xóa, gửi lặp/đồng thời không có bản thứ hai. | BR09 / Q08, Q10 / UC07 |
 | AT10 | Hết hạn/dưới mức/hết lượt bị chặn; giờ `Asia/Ho_Chi_Minh`, 1 mã toàn sàn/lần, tiền cố định hoặc % có trần. Trừ lượt có khóa khi đặt, không vượt lượt cuối. Hủy một phần không hoàn; toàn bộ hủy trước giao hoàn một lần, cả hủy tuần tự/thanh toán thất bại. | BR10 / Q05, Q06 / UC04, UC05, UC06, UC15 |
 | AT11 | Chủ gian hàng trùng người mua: chặn qua giỏ cũ/gọi trực tiếp. Tài khoản vừa mua/bán vẫn mua hàng chủ khác nếu đủ điều kiện. | BR11 / Q01 / UC03, UC04 |
@@ -350,8 +350,8 @@ Kiểm thử MySQL thật, EXPLAIN ANALYZE, k6/demo rollback thuộc GĐ7 theo [
 | Q04 | Nhận hàng tên/SĐT/địa chỉ; VND nguyên, không thuế, ship 0. Giá đổi lúc đặt: báo tải lại giỏ. Chống đặt lặp bằng khóa giao dịch/kiểm tra giỏ rỗng trong transaction. Cập nhật kho `SELECT ... FOR UPDATE` không ghi đè mất biến động đặt/hủy. | Đã duyệt |
 | Q05 | Giả lập toàn lần đặt, 2 nút thành công/thất bại. Trừ kho ngay lúc đặt; thất bại hủy/hoàn kho ngay, không job đếm ngược. Hủy đã thanh toán ghi đã hoàn tiền giả lập. | Đã duyệt |
 | Q06 | Mã toàn sàn do admin; tiền cố định hoặc % có trần, tối đa 1 mã/lần. Mức tối thiểu trên tổng tiền hàng. Trừ lượt trong transaction đặt có khóa dòng; hủy toàn bộ trước giao hoàn lượt, hủy một phần không hoàn. Hạn `Asia/Ho_Chi_Minh`. | Đã duyệt |
-| Q07 | Chỉ người mua hủy đơn con trước giao, không hủy lẻ dòng; đơn con khác giữ nguyên, đơn tổng hiển thị trạng thái tổng hợp. | Đã duyệt |
-| Q08 | `cho_thanh_toan` → `cho_xu_ly` sau thanh toán thành công → `dang_giao` khi người bán bàn giao, khóa hủy → `da_nhan` khi người mua xác nhận, mở đánh giá. `da_huy` chỉ từ chờ thanh toán/chờ xử lý; không giao thất bại/đổi trả. | Đã duyệt |
+| Q07 | Chỉ người mua hủy trọn đơn con đã thanh toán ở `cho_xu_ly`, không hủy trước thanh toán hoặc hủy lẻ dòng; đơn con khác giữ nguyên, đơn tổng hiển thị trạng thái tổng hợp. | Cập nhật theo quyết định người dùng ngày 2026-12-16; chờ nhóm nghiệm thu |
+| Q08 | `cho_thanh_toan` → `cho_xu_ly` sau thanh toán thành công → `dang_giao` khi người bán bàn giao, khóa hủy → `da_nhan` khi người mua xác nhận, mở đánh giá. Người mua chỉ chủ động hủy từ `cho_xu_ly`; hệ thống có thể hủy từ `cho_thanh_toan` khi thanh toán thất bại. Không giao thất bại/đổi trả. | Đã duyệt; Q07 được cập nhật ngày 2026-12-16 |
 | Q09 | Doanh thu ở `da_nhan`, tổng giá lúc đặt × số lượng, không trừ mã toàn sàn vì sàn chịu. Kỳ theo ngày hoàn thành `Asia/Ho_Chi_Minh`. Người bán xem của mình, admin toàn sàn/từng gian hàng. | Đã duyệt |
 | Q10 | 1–5 sao nguyên, bình luận tùy chọn ≤ 500 ký tự, không hạn thời gian sau nhận; không sửa/xóa, đúng 1 đánh giá/dòng theo BR09. | Đã duyệt |
 | Q11 | Khóa bắt buộc lý do, chặn login mới/hủy phiên ở request tiếp theo. Đơn cũ tiếp tục, gian hàng chủ bị khóa tạm ẩn. Admin mở khóa được; không tự khóa/khóa admin khác. | Đã duyệt |
@@ -366,9 +366,9 @@ Các quyết định chưa chỉ định công thức phân bổ/làm tròn gi�
 |---|---|---|---|
 | Chưa có đơn | `cho_thanh_toan` | Người mua đặt thành công | Trừ kho/lượt mã trong transaction, làm rỗng giỏ. |
 | `cho_thanh_toan` | `cho_xu_ly` | Người mua chọn thanh toán thành công toàn lần | Ghi thanh toán, không trừ kho/lượt lại. |
-| `cho_thanh_toan` | `da_huy` | Người mua hủy đơn con hoặc hệ thống xử lý nút thanh toán thất bại | Hoàn kho ngay, toàn bộ hủy trước giao hoàn lượt một lần. |
+| `cho_thanh_toan` | `da_huy` | Hệ thống xử lý nút thanh toán thất bại | Hoàn kho ngay, hoàn lượt mã một lần khi toàn bộ đơn con bị hủy. |
 | `cho_xu_ly` | `dang_giao` | Người bán bàn giao | Khóa hủy theo BR08. |
-| `cho_xu_ly` | `da_huy` | Người mua hủy đơn con | Hoàn kho, ghi hoàn tiền giả lập phần hủy, xét lượt theo Q06. |
+| `cho_xu_ly` | `da_huy` | Người mua hủy đơn con đã thanh toán | Hoàn kho, ghi hoàn tiền giả lập phần hủy, xét lượt theo Q06. |
 | `dang_giao` | `da_nhan` | Người mua xác nhận đã nhận | Ngày hoàn thành, đánh giá, doanh thu. |
 
 Không hủy từ `dang_giao`/`da_nhan`, mở lại `da_huy`, giao thất bại/đổi trả. Đơn tổng phản ánh các đơn con, không buộc các shop giao/hủy/hoàn thành đồng thời. Khóa tài khoản/gian hàng không tự chuyển trạng thái đơn.

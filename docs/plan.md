@@ -136,4 +136,6 @@ Ngày **2026-12-15**, hoàn thành **GĐ4 — Lập trình CSDL**:
 - 3 stored procedure có giao dịch và xử lý lỗi trong `database/programmability/procedures.sql` (`sp_place_order_from_cart`, `sp_cancel_sub_order`, `sp_reconcile_shop_revenue`).
 - Migration `database/migrations/2026_12_15_000006_create_programmability_objects.php` (cài đặt bằng `DB::unprepared()`, không dùng `DELIMITER`) và 22 truy vấn có chú thích nghiệp vụ/kỹ thuật/BR trong `database/queries.sql`.
 
-Dự án **dừng sau GĐ4** để trưởng nhóm rà soát, commit PR và nghiệm thu trước khi chuyển sang GĐ5 (phân quyền và sao lưu).
+Dự án từng **dừng sau GĐ4** để trưởng nhóm rà soát và nghiệm thu trước khi chuyển sang GĐ5 (phân quyền và sao lưu). Ngày 2026-12-16, theo yêu cầu của Lưu Tuấn Tú, bản làm việc bắt đầu GĐ6 trực tiếp; GĐ5 vẫn chưa có bàn giao và nhóm chưa nghiệm thu các thay đổi mới.
+
+Phần GĐ6 đang triển khai trong bản làm việc gồm đăng nhập/đăng ký, tìm kiếm full-text, CRUD sản phẩm/biến thể và thuộc tính, giỏ hàng, đặt hàng gọi procedure, thanh toán giả lập, xử lý/hủy đơn con, đánh giá, doanh thu, danh mục, coupon, duyệt shop và khóa tài khoản; có giao diện Blade và OpenAPI ở `docs/api/dt05.openapi.yaml`. Hướng dẫn dựng/seed/test thủ công ở [docs/gd6-testing.md](gd6-testing.md). Chưa có kết quả Docker trong lần cập nhật này vì Docker named pipe từ tiến trình hiện tại trả `permission denied`; GĐ6 chưa được ghi nhận nghiệm thu cho tới khi chạy/kiểm tra môi trường và nhóm review.

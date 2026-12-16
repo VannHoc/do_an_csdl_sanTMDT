@@ -29,6 +29,7 @@ CREATE PROCEDURE sp_place_order_from_cart(
     IN p_receiver_name VARCHAR(255),
     IN p_receiver_phone VARCHAR(11),
     IN p_receiver_address VARCHAR(500),
+    IN p_expected_prices JSON,
     OUT p_order_id BIGINT UNSIGNED
 )
 BEGIN
@@ -45,6 +46,9 @@ BEGIN
     DECLARE v_price BIGINT;
     DECLARE v_stock INT;
     DECLARE v_var_discontinued DATETIME;
+    DECLARE v_expected_price BIGINT;
+    DECLARE v_expected_occurrences INT;
+    DECLARE v_cart_count INT DEFAULT 0;
 
     DECLARE v_prod_discontinued DATETIME;
     DECLARE v_shop_status VARCHAR(20);
@@ -113,6 +117,12 @@ BEGIN
             SET MESSAGE_TEXT = 'Tai khoan nguoi mua khong ton tai hoac da bi khoa.';
     END IF;
 
+    SELECT COUNT(*) INTO v_cart_count FROM cart_items WHERE user_id = p_buyer_id;
+    IF p_expected_prices IS NULL OR JSON_LENGTH(p_expected_prices) <> v_cart_count THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Gia xac nhan khong khop voi cac dong gio hang.';
+    END IF;
+
     -- Duyệt và khóa từng dòng giỏ hàng cùng biến thể theo thứ tự pv.id ASC.
     OPEN cur_cart;
 
@@ -131,6 +141,22 @@ BEGIN
         END IF;
 
         SET v_item_count = v_item_count + 1;
+
+        SELECT COUNT(*), MAX(expected_price)
+        INTO v_expected_occurrences, v_expected_price
+        FROM JSON_TABLE(
+            p_expected_prices,
+            '$[*]' COLUMNS (
+                variant_id BIGINT UNSIGNED PATH '$.variant_id',
+                expected_price BIGINT PATH '$.price'
+            )
+        ) AS submitted_prices
+        WHERE variant_id = v_variant_id;
+
+        IF v_expected_price IS NULL OR v_expected_occurrences <> 1 OR v_expected_price <> v_price THEN
+            SIGNAL SQLSTATE '45000'
+                SET MESSAGE_TEXT = 'Gia san pham da thay doi; vui long tai lai gio hang.';
+        END IF;
 
         SELECT
             p.discontinued_at,
@@ -323,8 +349,8 @@ END$$
 --   đúng tồn kho, đánh dấu hoàn tiền giả lập nếu đã thanh toán, và hoàn lượt
 --   mã giảm giá đúng 1 lần nếu toàn bộ đơn tổng đã bị hủy trước giao?
 -- Vì sao viết vậy:
---   - Khóa dòng sub_orders -> kiểm tra chủ sở hữu và trạng thái cho_thanh_toan /
---     cho_xu_ly (chống hủy lặp hoặc hủy cạnh tranh lúc shop bàn giao).
+--   - Khóa dòng sub_orders -> kiểm tra chủ sở hữu và trạng thái cho_xu_ly;
+--     chỉ đơn đã thanh toán mới được người mua chủ động hủy.
 --   - Khóa product_variants theo thứ tự variant_id ASC rồi cộng hoàn tồn kho.
 --   - Cập nhật sub_orders sang 'da_huy' (Trigger trg_sub_orders_au_audit tự ghi log).
 --   - Khóa các sub_orders còn lại của đơn tổng để xét hoàn lượt mã 1 lần theo Q06.
@@ -396,9 +422,9 @@ BEGIN
             SET MESSAGE_TEXT = 'Chi nguoi mua so huu don moi duoc huy don con.';
     END IF;
 
-    IF v_status NOT IN ('cho_thanh_toan', 'cho_xu_ly') THEN
+    IF v_status <> 'cho_xu_ly' THEN
         SIGNAL SQLSTATE '45000'
-            SET MESSAGE_TEXT = 'Vi pham BR08: Chi duoc huy don con o trang thai cho thanh toan hoac cho xu ly.';
+            SET MESSAGE_TEXT = 'Chi duoc huy don con da thanh toan va dang cho xu ly.';
     END IF;
 
     SELECT COUNT(*)
