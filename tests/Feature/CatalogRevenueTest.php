@@ -36,6 +36,29 @@ class CatalogRevenueTest extends TestCase
         $this->assertNotEmpty($page['next_page_url']);
     }
 
+    public function test_seeded_products_belong_to_the_right_catalogue_branch(): void
+    {
+        $categories = [
+            'Áo thun' => 'Áo thun nam',
+            'Nồi cơm' => 'Nồi cơm điện',
+            'Tai nghe' => 'Tai nghe chụp tai',
+            'Bàn phím' => 'Bàn phím cơ',
+            'Giày chạy' => 'Giày chạy bộ',
+            'Bình giữ nhiệt' => 'Bình giữ nhiệt inox',
+            'Sổ tay' => 'Sổ tay bìa da',
+            'Chuột' => 'Chuột không dây',
+            'Bộ chăn' => 'Ga trải giường cotton',
+            'Sách' => 'Sách cơ sở dữ liệu',
+        ];
+        $samples = DB::table('products as p')->join('categories as c', 'p.category_id', '=', 'c.id')
+            ->whereBetween('p.id', [1, 3000])->get(['p.name', 'c.name as category']);
+        foreach ($categories as $prefix => $category) {
+            $group = $samples->filter(fn ($row) => str_starts_with($row->name, $prefix));
+            $this->assertCount(300, $group);
+            $this->assertSame([$category], $group->pluck('category')->unique()->values()->all());
+        }
+    }
+
     public function test_parent_category_includes_descendants(): void
     {
         $this->getJson('/tim-kiem?category=1')->assertOk()->assertJsonPath('total', (int) DB::scalar(

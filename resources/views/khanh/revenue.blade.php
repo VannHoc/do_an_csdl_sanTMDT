@@ -17,7 +17,7 @@
 </form>
 <div class="cards metrics">
 @foreach(['revenue'=>'Doanh thu','orders'=>'Đơn con đã nhận','units'=>'Sản phẩm đã bán'] as $key=>$label)
-<div class="panel">{{ $label }}<strong>{{ number_format($totals[$key],0,',','.') }}{{ $key==='revenue'?' ₫':'' }}</strong></div>
+<div class="panel"><span><svg class="icon" aria-hidden="true"><use href="#{{ ['revenue'=>'money','orders'=>'order','units'=>'box'][$key] }}"/></svg>{{ $label }}</span><strong>{{ number_format($totals[$key],0,',','.') }}{{ $key==='revenue'?' ₫':'' }}</strong></div>
 @endforeach
 </div>
 @if(!$shop && $admin)
@@ -31,7 +31,7 @@
 @endforeach
 </tbody></table></div></details>
 @endif
-<section class="panel"><h2>Chi tiết đơn đã nhận</h2>
+<section class="panel"><h2><svg class="icon" aria-hidden="true"><use href="#order"/></svg>Chi tiết đơn đã nhận</h2>
 <div class="scroll"><table>
 <thead><tr><th>Đơn con</th><th>Đơn tổng</th><th>Gian hàng</th><th>Ngày nhận</th><th>Số lượng</th><th>Tiền hàng</th></tr></thead>
 <tbody>

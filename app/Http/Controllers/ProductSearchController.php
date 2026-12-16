@@ -92,7 +92,25 @@ class ProductSearchController extends Controller
             $product->variants = $matches->each->makeHidden(['product_specs', 'product_description']);
         }
 
-        return $request->expectsJson() ? response()->json($products)
-            : view('khanh.search', compact('products', 'categories', 'facets', 'data'));
+        if ($request->expectsJson()) {
+            return response()->json($products);
+        }
+
+        // Một sản phẩm có nhiều biến thể nhưng chỉ tính một lần ở mỗi cấp.
+        $counts = SellableProduct::query()->select('category_id')
+            ->selectRaw('COUNT(DISTINCT product_id) AS total')
+            ->groupBy('category_id')->pluck('total', 'category_id');
+        $categoryTotals = [];
+        foreach ($categories as $node) {
+            foreach (explode('/', $node->path) as $ancestor) {
+                $categoryTotals[$ancestor] = ($categoryTotals[$ancestor] ?? 0) + ($counts[$node->id] ?? 0);
+            }
+        }
+        $groups = $categories->filter(fn ($node) => $categoryTotals[$node->id] > 0
+            || $node->id == ($data['category'] ?? null))
+            ->groupBy(fn ($node) => explode('/', $node->path)[0]);
+        $selected = $categories->firstWhere('id', $data['category'] ?? null);
+
+        return view('khanh.search', compact('products', 'categories', 'facets', 'data', 'groups', 'categoryTotals', 'selected'));
     }
 }

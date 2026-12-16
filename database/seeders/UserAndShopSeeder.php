@@ -73,8 +73,10 @@ class UserAndShopSeeder extends Seeder
         }
 
         // Sinh 300 gian hàng cho các user ID 3..302 (mỗi người tối đa 1 gian hàng - Q01)
-        $shopPrefixes = ['Cửa hàng', 'Siêu thị mini', 'Shop', 'Kho sỉ', 'Gian hàng', 'Nhà phân phối', 'Tiệm', 'Xưởng'];
-        $shopThemes = ['Gia Dụng Việt', 'Công Nghệ Số', 'Thời Trang Trẻ', 'Phụ Kiện Xanh', 'Sách & Bút', 'Thể Thao 365', 'Mẹ & Bé An Tâm', 'Sắc Đẹp Tự Nhiên', 'Điện Máy Miền Nam', 'Nội Thất Tối Giản', 'Đồ Chơi Trí Tuệ', 'Thực Phẩm Khô'];
+        // 270 shop đã duyệt luân phiên theo 10 nhóm sản phẩm trong CatalogSeeder.
+        $shopThemes = ['Thời trang Mộc Wear', 'Điện gia dụng SunHome', 'Âm thanh Sonic',
+            'Bàn phím KeyZone', 'Thể thao Stride', 'Bình giữ nhiệt EcoLife', 'Văn phòng phẩm Mộc An',
+            'Phụ kiện NovaTech', 'Chăn ga An Nhiên', 'Nhà sách Học Việt'];
         $cities = [
             'Quận 1, TP. Hồ Chí Minh',
             'Quận Cầu Giấy, Hà Nội',
@@ -99,13 +101,12 @@ class UserAndShopSeeder extends Seeder
             $isSuspended = ($status === 'da_duyet' && $s <= 10); // 10 gian hàng đã duyệt bị tạm khóa
 
             $theme = $shopThemes[($s - 1) % count($shopThemes)];
-            $prefix = $shopPrefixes[($s - 1) % count($shopPrefixes)];
             $city = $cities[($s - 1) % count($cities)];
             $phone = $phonePrefixes[$s % count($phonePrefixes)] . str_pad((string) (1000000 + $s * 137), 7, '0', STR_PAD_LEFT);
 
             $shops[] = [
                 'owner_id' => $ownerId,
-                'name' => sprintf('%s %s #%03d', $prefix, $theme, $s),
+                'name' => sprintf('%s · CN %03d', $theme, $s),
                 'description' => "Chuyên cung cấp các mặt hàng {$theme} chính hãng, bảo hành đầy đủ và giao hàng toàn quốc.",
                 'address' => sprintf('Số %d đường Lê Lợi, %s', 10 + ($s % 190), $city),
                 'phone' => substr($phone, 0, 10),

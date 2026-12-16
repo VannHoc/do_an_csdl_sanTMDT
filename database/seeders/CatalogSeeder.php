@@ -26,7 +26,7 @@ class CatalogSeeder extends Seeder
     /**
      * Tạo cây danh mục nhiều cấp (đạt độ sâu tối đa 4 cấp để phục vụ CTE đệ quy).
      *
-     * @return int[] Danh sách ID danh mục lá/cấp 2-4 dùng để gắn sản phẩm.
+     * @return array<string, int> ID danh mục lá theo tên duy nhất trong bộ mẫu.
      */
     private function seedCategories(): array
     {
@@ -88,21 +88,19 @@ class CatalogSeeder extends Seeder
                     'parent_id' => $c1Id,
                     'name' => $c2Name,
                 ]);
-                $assignableIds[] = $c2Id;
 
                 foreach ($c3Map as $c3Name => $c4List) {
                     $c3Id = DB::table('categories')->insertGetId([
                         'parent_id' => $c2Id,
                         'name' => $c3Name,
                     ]);
-                    $assignableIds[] = $c3Id;
 
                     foreach ($c4List as $c4Name) {
                         $c4Id = DB::table('categories')->insertGetId([
                             'parent_id' => $c3Id,
                             'name' => $c4Name,
                         ]);
-                        $assignableIds[] = $c4Id;
+                        $assignableIds[$c4Name] = $c4Id;
                     }
                 }
             }
@@ -114,7 +112,7 @@ class CatalogSeeder extends Seeder
     /**
      * Sinh 3.000 sản phẩm, thuộc tính EAV và 9.000 biến thể (3 biến thể/SP).
      *
-     * @param  int[]  $categoryIds
+     * @param  array<string, int>  $categoryIds
      */
     private function seedProductsAndVariants(array $categoryIds): void
     {
@@ -130,6 +128,10 @@ class CatalogSeeder extends Seeder
         $templates = [
             [
                 'base' => 'Áo thun cotton nam cổ tròn thoáng mát',
+                'category' => 'Áo thun nam',
+                'title' => 'Áo thun cotton nam cổ tròn',
+                'brand' => 'Mộc Wear',
+                'code' => 'AT',
                 'price_range' => [95000, 320000],
                 'attrs' => [
                     'Màu sắc' => ['Đen', 'Trắng', 'Xanh than', 'Xám'],
@@ -139,6 +141,10 @@ class CatalogSeeder extends Seeder
             ],
             [
                 'base' => 'Nồi cơm điện tử cao tần chống dính',
+                'category' => 'Nồi cơm điện',
+                'title' => 'Nồi cơm điện cao tần',
+                'brand' => 'SunHome',
+                'code' => 'RC',
                 'price_range' => [890000, 3200000],
                 'attrs' => [
                     'Dung tích' => ['1.2 Lít', '1.8 Lít'],
@@ -148,6 +154,10 @@ class CatalogSeeder extends Seeder
             ],
             [
                 'base' => 'Tai nghe không dây Bluetooth chống ồn chủ động',
+                'category' => 'Tai nghe chụp tai',
+                'title' => 'Tai nghe Bluetooth chống ồn',
+                'brand' => 'Sonic',
+                'code' => 'BT',
                 'price_range' => [350000, 2900000],
                 'attrs' => [
                     'Màu sắc' => ['Đen', 'Trắng ngà', 'Xanh rêu'],
@@ -157,6 +167,10 @@ class CatalogSeeder extends Seeder
             ],
             [
                 'base' => 'Bàn phím cơ không dây switch êm gõ văn phòng',
+                'category' => 'Bàn phím cơ',
+                'title' => 'Bàn phím cơ không dây',
+                'brand' => 'KeyZone',
+                'code' => 'KB',
                 'price_range' => [650000, 2400000],
                 'attrs' => [
                     'Loại Switch' => ['Red Switch', 'Brown Switch'],
@@ -166,6 +180,10 @@ class CatalogSeeder extends Seeder
             ],
             [
                 'base' => 'Giày chạy bộ nam đế êm siêu nhẹ',
+                'category' => 'Giày chạy bộ',
+                'title' => 'Giày chạy bộ nam',
+                'brand' => 'Stride',
+                'code' => 'RUN',
                 'price_range' => [420000, 1850000],
                 'attrs' => [
                     'Màu sắc' => ['Đen trắng', 'Xanh dương', 'Xám bạc'],
@@ -175,6 +193,10 @@ class CatalogSeeder extends Seeder
             ],
             [
                 'base' => 'Bình giữ nhiệt inox 304 nắp bật tiện lợi',
+                'category' => 'Bình giữ nhiệt inox',
+                'title' => 'Bình giữ nhiệt inox 304',
+                'brand' => 'EcoLife',
+                'code' => 'BN',
                 'price_range' => [145000, 480000],
                 'attrs' => [
                     'Dung tích' => ['500ml', '750ml', '1000ml'],
@@ -184,6 +206,10 @@ class CatalogSeeder extends Seeder
             ],
             [
                 'base' => 'Sổ tay bìa da cao cấp giấy dày chống lem',
+                'category' => 'Sổ tay bìa da',
+                'title' => 'Sổ tay bìa da',
+                'brand' => 'Mộc An',
+                'code' => 'ST',
                 'price_range' => [65000, 210000],
                 'attrs' => [
                     'Khổ giấy' => ['A5', 'B5'],
@@ -193,6 +219,10 @@ class CatalogSeeder extends Seeder
             ],
             [
                 'base' => 'Chuột công thái học không dây giảm đau cổ tay',
+                'category' => 'Chuột không dây',
+                'title' => 'Chuột không dây công thái học',
+                'brand' => 'NovaTech',
+                'code' => 'M',
                 'price_range' => [290000, 1450000],
                 'attrs' => [
                     'Màu sắc' => ['Đen', 'Xám bạc', 'Hồng phấn'],
@@ -201,6 +231,10 @@ class CatalogSeeder extends Seeder
             ],
             [
                 'base' => 'Bộ chăn ga cotton lụa mềm mịn thoáng khí',
+                'category' => 'Ga trải giường cotton',
+                'title' => 'Bộ chăn ga cotton lụa',
+                'brand' => 'An Nhiên',
+                'code' => 'CG',
                 'price_range' => [550000, 1950000],
                 'attrs' => [
                     'Kích thước giường' => ['1m6 x 2m', '1m8 x 2m'],
@@ -210,32 +244,35 @@ class CatalogSeeder extends Seeder
             ],
             [
                 'base' => 'Sách thực hành thiết kế Cơ sở dữ liệu quan hệ',
+                'category' => 'Sách cơ sở dữ liệu',
+                'title' => 'Sách thiết kế cơ sở dữ liệu quan hệ',
+                'brand' => 'Học Việt',
+                'code' => 'CSDL',
                 'price_range' => [120000, 390000],
                 'attrs' => [], // Mẫu sản phẩm không có thuộc tính phân loại (Q13: 0-3 thuộc tính)
                 'specs' => ['Nhà xuất bản' => 'NXB Khoa học & Kỹ thuật', 'Ngôn ngữ' => 'Tiếng Việt', 'Bìa' => 'Bìa mềm'],
             ],
         ];
 
-        $brands = ['VietPro', 'SaigonTech', 'AnPhat', 'SunHome', 'KhangViet', 'NovaLife', 'MinhDuc', 'EcoWear'];
         $shopCount = count($approvedShopIds);
-        $catCount = count($categoryIds);
 
         $productsBatch = [];
         for ($p = 1; $p <= 3000; $p++) {
             $tpl = $templates[($p - 1) % count($templates)];
-            $brand = $brands[$p % count($brands)];
+            $brand = $tpl['brand'];
+            $model = sprintf('%s%04d', $tpl['code'], $p);
             $shopId = $approvedShopIds[($p - 1) % $shopCount];
-            $categoryId = $categoryIds[($p * 5) % $catCount];
+            $categoryId = $categoryIds[$tpl['category']];
             $isDiscontinued = ($p > 2940); // 60 sản phẩm ngừng bán để kiểm thử lọc/xóa mềm
 
-            $specs = array_merge($tpl['specs'], ['Thương hiệu' => $brand, 'Mã mẫu' => sprintf('DT05-%04d', $p)]);
+            $specs = array_merge($tpl['specs'], ['Thương hiệu' => $brand, 'Mã mẫu' => $model]);
 
             $productsBatch[] = [
                 'id' => $p,
                 'shop_id' => $shopId,
                 'category_id' => $categoryId,
-                'name' => sprintf('%s %s mẫu %04d', $tpl['base'], $brand, $p),
-                'description' => "Sản phẩm {$tpl['base']} thương hiệu {$brand}, kiểm định chất lượng kỹ trước khi giao, hỗ trợ tư vấn nhiệt tình.",
+                'name' => sprintf('%s %s %s', $tpl['title'], $brand, $model),
+                'description' => "{$tpl['base']} của {$brand}, mã {$model}.",
                 'specs' => json_encode($specs, JSON_UNESCAPED_UNICODE),
                 'discontinued_at' => $isDiscontinued ? $now->copy()->subDays(5)->format('Y-m-d H:i:s') : null,
                 'created_at' => $now->copy()->subDays(mt_rand(10, 150))->format('Y-m-d H:i:s'),
